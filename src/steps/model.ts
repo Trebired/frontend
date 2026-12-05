@@ -3,6 +3,7 @@ import { toText as onlyString } from "#ndsvdqv80epr";
 
 type SharedStepCardInput = {
   actionLabel?: string;
+  final?: boolean;
   groupKey?: string;
   groupLabel?: string;
   highlight?: string;
@@ -25,6 +26,7 @@ function normalizeSharedSteps(stepsInput: unknown) {
   ? stepsInput
   .map((entry) => ({
         actionLabel: onlyString(entry && (entry as any).actionLabel),
+        ...(entry && (entry as any).final === true ? { final: true } : {}),
         groupKey: onlyString(entry && (entry as any).groupKey),
         groupLabel: onlyString(entry && (entry as any).groupLabel),
         highlight: onlyString(entry && (entry as any).highlight),
@@ -36,6 +38,10 @@ function normalizeSharedSteps(stepsInput: unknown) {
   }))
   .filter((entry) => entry.message)
   : [];
+}
+
+function stepsEnded(steps: SharedStepCardInput[]) {
+  return steps.length > 0 && steps[steps.length - 1]!.final === true;
 }
 
 function stepTone(level: string) {
@@ -116,4 +122,4 @@ function defaultStepsLabel() {
 }
 
 export type { SharedStepCardInput, SharedStepGroup };
-export { groupSharedSteps, normalizeSharedSteps, stepTone };
+export { groupSharedSteps, normalizeSharedSteps, stepsEnded, stepTone };

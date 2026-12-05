@@ -8,6 +8,7 @@ import { DEFAULT_LOGS_INSTANCE_ID } from "./types.js";
 import { logsT, normalizeInstanceId, safeStr } from "./utils.js";
 import type { LogsPage } from "./types.js";
 import { frontendDataAttr, frontendDataSelector } from "#5vbaqj4pirp3";
+import { activeHighlightTarget } from "./../../highlight/index.js";
 
 function readJsonElement(element: Element | null, fallback: Record<string, unknown>) {
   if (!element) return fallback;
@@ -175,8 +176,29 @@ export function forceViewportToBottom(page: LogsPage) {
   }
 }
 
+function highlightInside(box: HTMLElement | null) {
+  const target = activeHighlightTarget();
+  return Boolean(box && target && box.contains(target));
+}
+
 export function canForceViewportToBottom(page: LogsPage) {
-  return Boolean(page.state.isFollowingBottom && !page.state.isHistoryExpanded);
+  return Boolean(
+    page.state.isFollowingBottom &&
+      !page.state.isHistoryExpanded &&
+      !highlightInside(refreshLogDom(page).box),
+  );
+}
+
+function pinToBottom(box: HTMLElement) {
+  box.scrollTop = Math.max(0, box.scrollHeight - box.clientHeight);
+}
+
+function resumeBottomFollow(page: LogsPage, renderLogs: (page: LogsPage) => void) {
+  page.state.isFollowingBottom = true;
+  page.state.isHistoryExpanded = false;
+  page.state.showJumpToBottom = false;
+  page.state.forceBottomVersion = Number(page.state.forceBottomVersion || 0) + 1;
+  renderLogs(page);
 }
 
 export function escapeBottomFollow(
@@ -317,7 +339,14 @@ export function syncViewportFromScroll(
   const atBottom = isNearLogBottom(box);
 
   if (state.isFollowingBottom) {
-    if (!atBottom) escapeBottomFollow(page, handlers.renderLogs);
+    if (atBottom) return;
+    if (highlightInside(box)) escapeBottomFollow(page, handlers.renderLogs);
+    else if (!state.isHistoryExpanded) pinToBottom(box);
+    return;
+  }
+
+  if (atBottom) {
+    resumeBottomFollow(page, handlers.renderLogs);
     return;
   }
 

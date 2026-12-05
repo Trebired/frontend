@@ -1,8 +1,9 @@
 import { frontendClassName, frontendClassNames } from "#5vbaqj4pirp3";
-import { Grid, Stack, card } from "#hzrmwbvgt2ax";
+import { Grid, Stack, container } from "#hzrmwbvgt2ax";
 import { createLocalTranslator } from "./shared.js";
 
 type stats_breakdown_props = {
+  container?: string;
   groupStatsId: string;
   lang?: string;
   labels?: {
@@ -17,8 +18,9 @@ function stats_breakdown(props: stats_breakdown_props) {
   const labels = props.labels || {};
   return (
     <Grid gap="sm">
-    {card({
+    {container({
           gap: "xs",
+          name: props.container,
           children: (
             <>
             <span className={frontendClassName("label")}>{labels.levels || localT("levels")}</span>
@@ -30,8 +32,9 @@ function stats_breakdown(props: stats_breakdown_props) {
             </>
           ),
     })}
-    {card({
+    {container({
           gap: "xs",
+          name: props.container,
           children: (
             <>
             <span className={frontendClassName("label")}>{labels.groups || localT("groups")}</span>

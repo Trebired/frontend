@@ -25,6 +25,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>&PrimitiveAttrs& {
   actionTrigger?: BindActionTriggerOptions;
   active?: boolean;
   align?: "center" | "start";
+  badge?: number | string | null;
   href?: string;
   icon?: boolean;
   rel?: string;
@@ -36,16 +37,22 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>&PrimitiveAttrs& {
   variant?: PrimitiveButtonVariant;
 };
 
-type CardProps = HTMLAttributes<HTMLDivElement>&PrimitiveAttrs& {
+type ContainerProps = HTMLAttributes<HTMLElement>&PrimitiveAttrs& {
   actionTrigger?: BindActionTriggerOptions;
+  as?: "a" | "article" | "div" | "li" | "section";
   center?: boolean;
   gap?: PrimitiveGap;
   grow?: boolean;
   horizontalCenter?: boolean;
+  href?: string;
+  interactive?: boolean;
   layout?: "column" | "none";
+  name?: string;
   noShrink?: boolean;
   padding?: PrimitivePadding;
   scroll?: boolean;
+  softRedirect?: boolean;
+  variant?: string;
   verticalCenter?: boolean;
 };
 
@@ -123,8 +130,8 @@ type key_value_group = {
 };
 
 type key_value_props = {
-  card?: boolean;
   className?: string;
+  container?: string;
   groups?: key_value_group[];
   layout?: "column" | "inline";
   rowClassName?: string;
@@ -139,7 +146,7 @@ type masonry_props = HTMLAttributes<HTMLDivElement>&PrimitiveAttrs& {
 };
 
 type bar_props = {
-  card?: boolean;
+  container?: string;
   gap?: PrimitiveGap;
   hidden?: boolean;
   label?: string;
@@ -170,7 +177,7 @@ type StatusDotTone =
 
 type StatusDotSize = "xs" | "sm" | "md" | "lg";
 
-type StatusDotProps = {
+type StatusDotProps = PrimitiveAttrs& {
   ariaHidden?: boolean;
   className?: string;
   size?: StatusDotSize;
@@ -214,8 +221,10 @@ type BodyProps = {
   active?: boolean;
   actions?: ReactNode;
   actionsClassName?: string;
+  aside?: ReactNode;
   bodyClassName?: string;
   className?: string;
+  container?: string;
   dataAttrs?: Record<string, unknown>;
   extra?: ReactNode;
   id?: string;
@@ -269,6 +278,7 @@ type SelectCardsProps = {
   attrs?: Record<string, unknown>;
   className?: string;
   icon?: boolean;
+  itemContainer?: string;
   items: SelectCardItem[];
   layout?: "column" | "grid";
   name?: string;
@@ -277,6 +287,7 @@ type SelectCardsProps = {
 type CardItemProps = {
   actionTrigger?: BindActionTriggerOptions;
   className?: string;
+  container?: string;
   dataAttrs?: Record<string, string>;
   extraHtml?: string;
   search?: Record<string, unknown>;
@@ -288,7 +299,7 @@ type CardItemProps = {
 
 type primitive_action_form_props = ActionFormProps;
 type primitive_button_props = ButtonProps;
-type primitive_card_props = CardProps;
+type primitive_container_props = ContainerProps;
 
 export type {
   ActionFormProps,
@@ -296,10 +307,10 @@ export type {
   BodyProps,
   ButtonProps,
   CardItemProps,
-  CardProps,
   CardSegment,
   CardSegmentRow,
   CardSegmentsProps,
+  ContainerProps,
   CsrfInputProps,
   FlagProps,
   PillProps,
@@ -320,5 +331,5 @@ export type {
   masonry_props,
   primitive_action_form_props,
   primitive_button_props,
-  primitive_card_props,
+  primitive_container_props,
 };

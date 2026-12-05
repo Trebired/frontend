@@ -41,6 +41,7 @@ type graph_timeline = {
 
 type graph_props = {
   bottomDetails?: any[];
+  container?: string;
   datasets?: dataset[];
   description?: string;
   fill?: string;

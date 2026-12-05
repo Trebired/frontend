@@ -5,12 +5,14 @@ import type { LogsConfig } from "./../client/types.js";
 
 type view_props = {
   config?: LogsConfig;
+  container?: string;
   extendGroup?: string;
   exportOptions?: Array<{href?:string;label?:string}>;
   allowPlatformToggle?: boolean;
   hidePlatformToggle?: boolean;
   hideStats?: boolean;
   instanceId?: string;
+  itemContainer?: string;
   lang?: string;
   masonry?: boolean;
   panelClassName?: string;
@@ -69,6 +71,11 @@ function logIds(
     levelInputName: `${logsInstanceSnake}_level`,
     levelList: logId("level-list"),
     levelStats: logId("level-stats"),
+    originInstanceDropdown: logId("instance-dropdown"),
+    originInstanceFilter: logId("instance-filter"),
+    originInstanceInput: logId("instance"),
+    originInstanceInputName: `${logsInstanceSnake}_instance`,
+    originInstanceList: logId("instance-list"),
     metadataButton: logId("metadata-button"),
     platformToggle:
     logsInstanceId === "logs-view"
@@ -113,9 +120,11 @@ function createLogsViewModel(props: view_props) {
   const rootClassName = String(props.rootClassName || primitiveGridClassName({ gap: "sm" }));
 
   return {
+    container: toString(props.container),
     exportOptions: exportOptionsFor(props),
     exportPopoverId: logId("export-popover"),
     ids: logIds(logId, logSnakeId, logsInstanceSnake, logsInstanceId),
+    itemContainer: toString(props.itemContainer),
     lang: props.lang,
     logId,
     logsExtendGroup: toString(

@@ -83,6 +83,11 @@ function clampNumber(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
 }
 
+function snapToDevicePixel(value: number) {
+  const ratio = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+  return Math.round(value * ratio) / ratio;
+}
+
 function resolveDocumentTarget(target: unknown): HTMLElement | null {
   if (target instanceof HTMLElement) return target;
   const value = String(target || "").trim();
@@ -328,6 +333,7 @@ export {
   requestDomFrame,
   setAriaExpanded,
   setControlDisabled,
+  snapToDevicePixel,
   setHidden,
 };
 export type { BindRoot, Cleanup };

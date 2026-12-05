@@ -6,16 +6,20 @@ import { DisclosureButton } from "#h6suogfkcg6i";
 import { icon } from "#dqy2d22qyujv";
 import {
   primitiveButtonClassName,
-  primitiveCardAttrs,
-  primitiveCardClassName,
   primitiveInlineRowClassName,
   type PrimitiveButtonClassOptions,
 } from "#hzrmwbvgt2ax";
-import { frontendClassName, frontendDataAttrs, frontendElementClass } from "#5vbaqj4pirp3";
+import {
+  frontendClassName,
+  frontendContainerClassName,
+  frontendDataAttrs,
+  frontendElementClass,
+  frontendModifierClass,
+} from "#5vbaqj4pirp3";
 
 type disclosure_props = {
   button?: Pick<PrimitiveButtonClassOptions, "size" | "variant">;
-  card?: boolean;
+  container?: string;
   content?: ReactNode;
   hidden?: boolean;
   id?: string;
@@ -31,10 +35,11 @@ type disclosure_props = {
 
 function disclosureModel(props: disclosure_props) {
   const rootId = toString(props.id);
+  const container = toString(props.container);
   const rootClassName = classNames([
+      frontendContainerClassName(container),
       frontendClassName("disclosure"),
-      props.card === false ? "" : primitiveCardClassName({ layout: "none" }),
-      frontendClassName("disclosure"),
+      container ? frontendModifierClass("disclosure", "boxed") : "",
       toString(props.rootClassName),
   ]);
   return {
@@ -43,10 +48,7 @@ function disclosureModel(props: disclosure_props) {
         frontendElementClass("disclosure", "panel"),
         toString(props.panelClassName),
     ]),
-    rootAttrs: {
-      ...(props.card === false ? {} : primitiveCardAttrs()),
-      ...(props.rootAttrs && typeof props.rootAttrs === "object" ? props.rootAttrs : {}),
-    },
+    rootAttrs: props.rootAttrs && typeof props.rootAttrs === "object" ? props.rootAttrs : {},
     rootClassName,
     rootId,
     TriggerTag: props.triggerTag === "div" ? "div" : "button",

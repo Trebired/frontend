@@ -3,15 +3,11 @@ import { toString } from "#dqy2d22qyujv";
 import {
   bindTabTooltip,
   hidePane,
-  hoistNestedFamily,
   initializeOwnedNodes,
   ownedNodes,
   paneForTab,
   scheduleOverflowSync,
   showPane,
-  syncNestedGroups,
-  syncNestedIndicatorRow,
-  syncNestedTabsIndicator,
   uiContainer,
 } from "./manager/dom.js";
 import {
@@ -80,8 +76,6 @@ function dispatchTabsChange(context, nextTab) {
 
 function setActiveTab(context, nextTab, updateHash, animate) {
   syncTabState(context, nextTab, animate);
-  syncNestedGroups(context.root, nextTab);
-  syncNestedIndicatorRow(context.root);
   if (updateHash) writeRoute();
   dispatchTabsChange(context, nextTab);
 }
@@ -105,7 +99,7 @@ function handleTabClick(context, event) {
   const tab =
   target && target.closest ? target.closest(frontendDataSelector("tab-button")) : null;
   if (!(tab instanceof HTMLElement)) return;
-  if (!context.tabs.includes(tab)) return;
+  if (!context.tabs.includes(tab) || tab.getAttribute("aria-disabled") === "true") return;
   event.preventDefault();
   setActiveTab(context, tab, true, true);
 }
@@ -135,7 +129,6 @@ function prepareTabsContext(root, options: any = {}) {
 
   root.removeAttribute(frontendDataAttr("tabs-ready"));
   initializeOwnedNodes(root);
-  hoistNestedFamily(root);
   const family = uiContainer(root);
   const tabs = ownedNodes(root, frontendDataSelector("tab-button")).filter(
     (tab) => tab instanceof HTMLElement,
@@ -156,7 +149,6 @@ function preparePanes(context) {
 function prepareTabs(context) {
   context.tabs.forEach((tab) => {
       tab.setAttribute("role", "tab");
-      syncNestedTabsIndicator(tab);
       bindTabTooltip(tab);
   });
 }
@@ -171,7 +163,6 @@ function bindTabsEvents(context) {
   const onPopState = () => handleRouteChange(context);
   const onResize = () => {
     scheduleOverflowSync(context.root);
-    syncNestedIndicatorRow(context.root);
   };
 
   if (context.family instanceof HTMLElement) {
@@ -191,9 +182,7 @@ function bindTabsEvents(context) {
 
 function finalizeInitialState(context) {
   applyInitialState(context);
-  syncNestedGroups(context.root, activeTab(context));
   scheduleOverflowSync(context.root);
-  syncNestedIndicatorRow(context.root);
   context.root.setAttribute(frontendDataAttr("tabs-ready"), "true");
 }
 

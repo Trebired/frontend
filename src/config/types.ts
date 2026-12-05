@@ -32,6 +32,7 @@ import type {
 import type { FrontendCmsConfig, NormalizedFrontendCmsConfig } from "./types/cms.js";
 import type { FrontendMoneyConfig, NormalizedFrontendMoneyConfig } from "./types/money.js";
 import type { FrontendLinksConfig, NormalizedFrontendLinksConfig } from "./types/links.js";
+import type { FrontendActionsConfig, NormalizedFrontendActionsConfig } from "./types/actions.js";
 import type { FrontendLanguageConfig, FrontendLocaleStrategy, NormalizedFrontendLanguageConfig } from "./types/language.js";
 
 type FrontendSystemKey =
@@ -140,6 +141,7 @@ type FrontendRuntimeConfig = {
 
 type FrontendConfig = {
   a11y?: FrontendA11yConfig;
+  actions?: FrontendActionsConfig;
   assets?: FrontendAssetsConfig;
   cms?: FrontendCmsConfig | false;
   components?: FrontendComponentsConfig;
@@ -237,6 +239,7 @@ type NormalizedFrontendRuntimeConfig = {
 
 type NormalizedFrontendConfig = {
   a11y: NormalizedFrontendA11yConfig;
+  actions: NormalizedFrontendActionsConfig;
   assets: NormalizedFrontendAssetsConfig;
   cms: NormalizedFrontendCmsConfig;
   components: NormalizedFrontendComponentsConfig;
@@ -333,3 +336,4 @@ export type {
 };
 
 export type *from "./types/containers.js";
+export type *from "./types/actions.js";

@@ -168,7 +168,7 @@ async function verifyAdvancedTabsSsr(importDist) {
   assert.ok(html.includes('aria-controls="backup"'));
   assert.ok(html.includes('aria-selected="true"'));
   assert.ok(html.includes('id="password" hidden=""'));
-  assert.ok(html.includes('id="backup"'));
+  for (const needle of ['id="backup"', 'data-tbf-tabs-pane=""', "tbf-tabs-nested-indicator-row"]) assert.ok(html.includes(needle), needle);
 }
 
 async function verifyRenderedSystems(importDist) {

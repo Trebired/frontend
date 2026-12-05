@@ -1,12 +1,12 @@
 import { HeadingDepth, headingLevelForDepth } from "#7ly3b59upz0n";
-import { Card, icon } from "#4fte8m1x62rd";
+import { Container, icon } from "#4fte8m1x62rd";
 import type { graph_props } from "./types.js";
 import { renderGroupedDetails, renderRowDetails } from "./details.js";
 import {
   InlineRow,
   Text,
   primitiveButtonClassName,
-  primitiveCardClassName,
+  primitiveContainerClassName,
   primitiveInlineRowClassName,
 } from "#hzrmwbvgt2ax";
 import { frontendClassName, frontendClassNames, frontendCssVar, frontendDataAttrs, frontendElementClass } from "#5vbaqj4pirp3";
@@ -15,9 +15,12 @@ function renderGraphToolbar(props: graph_props) {
   if (!props.toolbarContent) return null;
 
   return (
-    <Card className={primitiveInlineRowClassName({ className: frontendClassName("canvas-panel-toolbar"), gap: "sm", wrap: true })}>
+    <Container
+    className={primitiveInlineRowClassName({ className: frontendClassName("canvas-panel-toolbar"), gap: "sm", wrap: true })}
+    name={props.container}
+    >
     {props.toolbarContent}
-    </Card>
+    </Container>
   );
 }
 
@@ -127,10 +130,10 @@ function renderTimelineSlot(model: any) {
   );
 }
 
-function renderGraphDetails(model: any) {
+function renderGraphDetails(model: any, container?: string) {
   return (
     <>
-    {model.groups.length ? renderGroupedDetails(model.groups) : null}
+    {model.groups.length ? renderGroupedDetails(model.groups, container) : null}
     {!model.groups.length && model.rows.length
       ? renderRowDetails(model.rows)
       : null}
@@ -158,7 +161,7 @@ function renderGraphTemplates(model: any) {
 }
 
 function graphRootClassName() {
-  return primitiveCardClassName({
+  return primitiveContainerClassName({
       className: "graph-shell flex-1",
       gap: "sm",
   });
@@ -166,16 +169,17 @@ function graphRootClassName() {
 
 function renderGraphShell(props: graph_props, model: any) {
   const target = (
-    <Card
+    <Container
     {...model.rootAttrs}
     className={graphRootClassName()}
+    name={props.container}
     style={{ minHeight: 0 }}
     >
     {renderGraphToolbar(props)}
     {renderGraphCanvas(model, "graph-shell-mount")}
-    {renderGraphDetails(model)}
+    {renderGraphDetails(model, props.container)}
     {renderTimelineSlot(model)}
-    </Card>
+    </Container>
   );
   return (
     <>

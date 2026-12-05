@@ -21,12 +21,7 @@ const EN_MESSAGES: LanguageMessages = {
   codeFiles: "Code files",
   codeFilesDescription: "Application and runtime code used by the repository",
   codeLines: "Code lines:",
-  cropFieldHeight: "Height",
-  cropFieldWidth: "Width",
-  cropFieldX: "Left",
-  cropFieldY: "Top",
-  cropKeyboardHint: "Use the arrow keys to move the selection, plus and minus to zoom, or type exact pixels below.",
-  cropNumericLabel: "Crop area in pixels",
+  cropKeyboardHint: "Use the arrow keys to move the selection and plus and minus to zoom.",
   cropStageLabel: "Crop area",
   copyFilePaths: "Copy file paths",
   cs: "Czech",
@@ -104,6 +99,11 @@ const EN_MESSAGES: LanguageMessages = {
   colorPickerAutomatic: "Automatic",
   colorPickerCustom: "Custom color",
   colorPickerPalette: "Colors",
+  dateFieldChoose: "Choose a date",
+  dateFieldClear: "Clear",
+  dateFieldNextMonth: "Next month",
+  dateFieldPreviousMonth: "Previous month",
+  dateFieldToday: "Today",
 };
 
 const CS_MESSAGES: LanguageMessages = {
@@ -123,12 +123,7 @@ const CS_MESSAGES: LanguageMessages = {
   codeFiles: "Soubory kodu",
   codeFilesDescription: "Aplikacni a runtime kod pouzivany repozitarem",
   codeLines: "Radky kodu:",
-  cropFieldHeight: "Výška",
-  cropFieldWidth: "Šířka",
-  cropFieldX: "Zleva",
-  cropFieldY: "Zhora",
-  cropKeyboardHint: "Výřez posunete šipkami, přiblížíte klávesami plus a minus, nebo zadejte přesné pixely níže.",
-  cropNumericLabel: "Výřez v pixelech",
+  cropKeyboardHint: "Výřez posunete šipkami a přiblížíte klávesami plus a minus.",
   cropStageLabel: "Oblast výřezu",
   copyFilePaths: "Kopirovat cesty souboru",
   cs: "Cestina",
@@ -206,6 +201,11 @@ const CS_MESSAGES: LanguageMessages = {
   colorPickerAutomatic: "Automaticky",
   colorPickerCustom: "Vlastní barva",
   colorPickerPalette: "Barvy",
+  dateFieldChoose: "Vyberte datum",
+  dateFieldClear: "Vymazat",
+  dateFieldNextMonth: "Další měsíc",
+  dateFieldPreviousMonth: "Předchozí měsíc",
+  dateFieldToday: "Dnes",
 };
 
 const MESSAGE_TABLES: Record<string, LanguageMessages> = {

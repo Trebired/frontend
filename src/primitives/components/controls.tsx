@@ -1,10 +1,10 @@
 import { ActionForm } from "#gknmswavy1t3";
-import { Button as FrontendButton, Card as FrontendCard } from "#4woymc9xhupl";
+import { Button as FrontendButton, Container as FrontendContainer } from "#4woymc9xhupl";
 import type {
   ActionFormProps,
   AvatarProps,
   ButtonProps,
-  CardProps,
+  ContainerProps,
   CsrfInputProps,
   FlagProps,
   PillProps,
@@ -17,8 +17,7 @@ import type {
 } from "./types.js";
 import {
   primitiveButtonClassName,
-  primitiveCardAttrs,
-  primitiveCardClassName,
+  primitiveContainerClassName,
   primitiveGridClassName,
   primitiveInlineRowClassName,
   primitiveStackClassName,
@@ -26,7 +25,8 @@ import {
   primitiveTextClassName,
 } from "./classes.js";
 import { actionButtonAttrs, actionTriggerAttrs, joinClassNames, toText, wrapTriggerHostNode } from "./shared.js";
-import { frontendDataAttrs, frontendClassName } from "#5vbaqj4pirp3";
+import { frontendClassName, frontendContainerClassName, frontendDataAttrs } from "#5vbaqj4pirp3";
+import { badge as badgeNode } from "./badge.js";
 
 function primitiveTooltipText(tooltip: ButtonProps["tooltip"]) {
   return typeof tooltip === "string" ? tooltip.trim() : "";
@@ -48,7 +48,7 @@ function isPopoverItem(className: unknown) {
 
 function popoverItemButton(props: ButtonProps) {
   const {
-    actionButton, actionTrigger, active, align: _align, children, className, icon: _icon,
+    actionButton, actionTrigger, active, align: _align, badge: badgeValue, children, className, icon: _icon,
     size: _size, title, tone: _tone, tooltip, type = "button", variant: _variant, ...rest
   } = props;
   return (
@@ -62,6 +62,7 @@ function popoverItemButton(props: ButtonProps) {
     {...primitiveTooltipAttrs(primitiveTooltipText(tooltip), title)}
     >
     {children}
+    {badgeNode({ value: badgeValue })}
     </button>
   );
 }
@@ -73,6 +74,7 @@ function primitiveButton(props: ButtonProps) {
     actionTrigger,
     active,
     align,
+    badge,
     children,
     className,
     icon,
@@ -103,20 +105,21 @@ function primitiveButton(props: ButtonProps) {
     variant={variant}
     >
     {children}
+    {badgeNode({ value: badge })}
     </FrontendButton>
   );
 }
 
-function primitiveCard(props: CardProps) {
+function primitiveContainer(props: ContainerProps) {
   const {
     actionTrigger, center, children, className, gap, grow, horizontalCenter,
     layout, noShrink, padding, scroll, verticalCenter, ...rest
   } = props;
   const classOptions = { center, className, gap, grow, horizontalCenter, layout, noShrink, padding, scroll, verticalCenter };
   return wrapTriggerHostNode(
-    <FrontendCard className={primitiveCardClassName(classOptions)} {...rest}>
+    <FrontendContainer className={primitiveContainerClassName(classOptions)} {...rest}>
     {children}
-    </FrontendCard>,
+    </FrontendContainer>,
     actionTrigger,
   );
 }
@@ -244,13 +247,17 @@ function list<T = unknown>(props: list_props<T>) {
   );
 }
 
+function masonryTracks(count: number) {
+  return count === 1 ? { columns: 2 as const } : { auto: "lg" as const };
+}
+
 function masonry(props: masonry_props) {
   const { columns, gap, ...attrs } = props;
   const safeColumns = Array.isArray(columns)
   ? columns.filter((column) => column != null && column !== false)
   : [];
   return (
-    <div {...attrs} className={primitiveGridClassName({ auto: "lg", className: attrs.className, gap: gap || "sm" })}>
+    <div {...attrs} className={primitiveGridClassName({ ...masonryTracks(safeColumns.length), className: attrs.className, gap: gap || "sm" })}>
     {safeColumns.map((column, index) => (
           <div className={primitiveStackClassName({ gap: gap || "sm" })} key={`masonry_column_${index}`}>
           {column}
@@ -273,12 +280,12 @@ function bar(props: bar_props) {
   const percent = Number.isFinite(Number(props.percent))
   ? Math.max(0, Math.min(100, Number(props.percent)))
   : 0;
-  const className = props.card === true
-  ? primitiveCardClassName({ gap: props.gap || "xs" })
-  : primitiveStackClassName({ gap: props.gap || "xs" });
-  const cardAttrs = props.card === true ? primitiveCardAttrs() : {};
+  const className = primitiveStackClassName({
+      className: frontendContainerClassName(props.container),
+      gap: props.gap || "xs",
+  });
   return (
-    <div className={className} hidden={props.hidden === true} {...cardAttrs} {...parse_wrapper_attributes(props.wrapperAttributes)}>
+    <div className={className} hidden={props.hidden === true} {...parse_wrapper_attributes(props.wrapperAttributes)}>
     <div className={primitiveInlineRowClassName({ gap: "xs" })}>
     <span className={primitiveTextClassName({ size: "sm" })} {...frontendDataAttrs({ "progress-meta": "" })}>
     {String(props.meta || "")}
@@ -312,15 +319,13 @@ function circle(props: circle_props) {
 }
 
 function status_dot(props: StatusDotProps) {
+  const { ariaHidden, className, size, title, tone, ...rest } = props;
   return (
     <span
-    className={primitiveStatusDotClassName({
-          className: props.className,
-          size: props.size,
-          tone: props.tone,
-    })}
-    {...(props.ariaHidden !== false ? { "aria-hidden": "true" } : {})}
-    {...(props.title ? { title: props.title } : {})}
+    {...rest}
+    className={primitiveStatusDotClassName({ className, size, tone })}
+    {...(ariaHidden !== false ? { "aria-hidden": "true" } : {})}
+    {...(title ? { title } : {})}
     />
   );
 }
@@ -330,8 +335,8 @@ export {
   avatar,
   bar,
   primitiveButton as button,
-  primitiveCard as card,
   circle,
+  primitiveContainer as container,
   csrfInput,
   flag,
   list,

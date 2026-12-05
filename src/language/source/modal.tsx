@@ -5,7 +5,7 @@ import {
   Stack,
   Text,
   TitleDescription,
-  card,
+  container,
   primitiveStackClassName,
 } from "#hzrmwbvgt2ax";
 import { key_value } from "#kkjo6xogukzx";
@@ -49,6 +49,7 @@ function sourceLanguageModalModel(props: SourceLanguageModalProps) {
     detail,
     extensionText: extensionText(extensions, props.lang, props.locale),
     fileTreeConfig: JSON.stringify({
+        container: text(props.container) || undefined,
         emptyMessage: translate(props.lang, "noMatchingFiles"),
         highlightedPaths,
         repositoryBase: text(repository.url),
@@ -83,8 +84,9 @@ function sourceLanguageModalSummaryCard(
   model: ReturnType<typeof sourceLanguageModalModel>,
   props: SourceLanguageModalProps,
 ) {
-  return card({
+  return container({
       gap: "sm",
+      name: props.container,
       children: (
         <>
         <TitleDescription
@@ -95,7 +97,7 @@ function sourceLanguageModalSummaryCard(
         title={translate(props.lang, "summary")}
         />
         <Stack gap="sm">
-        {key_value({ rows: sourceLanguageModalRows(model, props), separated: true })}
+        {key_value({ container: props.container, rows: sourceLanguageModalRows(model, props), separated: true })}
         </Stack>
         </>
       ),
@@ -130,8 +132,9 @@ function filesCard(
   model: ReturnType<typeof sourceLanguageModalModel>,
   props: SourceLanguageModalProps,
 ) {
-  return card({
+  return container({
       gap: "sm",
+      name: props.container,
       children: (
         <>
         {filesHeader(model, props)}

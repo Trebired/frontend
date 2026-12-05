@@ -1,3 +1,4 @@
+import { snapToDevicePixel } from "#er0dlx1gtbzh";
 import { frontendDataAttr } from "#5vbaqj4pirp3";
 import { clearDropdownActive, setDropdownExpanded } from "./aria.js";
 import { portalElement, promoteZIndex } from "#ccvonx3uhbte";
@@ -93,8 +94,8 @@ function positionStaticOptions(drop) {
   }
   const position = nextTop < rect.top ? "above" : "below";
 
-  options.style.left = `${Math.round(nextLeft)}px`;
-  options.style.top = `${Math.round(nextTop)}px`;
+  options.style.left = `${snapToDevicePixel(nextLeft)}px`;
+  options.style.top = `${snapToDevicePixel(nextTop)}px`;
   options.setAttribute(frontendDataAttr("dropdown-position"), position);
 }
 

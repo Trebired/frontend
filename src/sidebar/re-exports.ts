@@ -18,6 +18,8 @@ export {
   DynamicSidebarLoaderSlot,
   DynamicSidebarStateSlot,
   applyDynamicSidebarCounts,
+  markDynamicSidebarStatesUnknown,
+  refreshDynamicSidebarLive,
   bindDynamicSidebarDisabledLinkGuard,
   bindDynamicSidebarLive,
   defaultCountNode,

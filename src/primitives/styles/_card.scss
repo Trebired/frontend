@@ -5,6 +5,16 @@
   font-weight: var(#{ns.css-var("surf-card-title-font-weight")}, 700);
 }
 
+#{ns.data("select-card")} {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#{ns.data("select-card")}[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
 #{ns.class("card-body")} {
   align-items: stretch;
   min-width: 0;
@@ -33,6 +43,32 @@
 
   &#{ns.class("title-only")} {
     align-items: center;
+  }
+
+  > #{ns.class("card-body-aside")} {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    flex: 0 0 auto;
+  }
+}
+
+#{ns.data("card-item")}:has(> #{ns.class("card-body")} > #{ns.class("card-body-aside")}) {
+  container: #{ns.token("card-item")} / inline-size;
+}
+
+@container #{ns.token("card-item")} (max-width: 36rem) {
+  #{ns.class("card-body")}:has(> #{ns.class("card-body-aside")}) {
+    flex-wrap: wrap;
+
+    > #{ns.class("column")} {
+      flex: 1 1 0;
+    }
+
+    > #{ns.class("card-body-aside")} {
+      flex: 1 0 100%;
+      #{ns.css-var("sparkline-width")}: 100%;
+    }
   }
 }
 

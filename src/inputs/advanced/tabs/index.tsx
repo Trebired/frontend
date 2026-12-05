@@ -1,5 +1,5 @@
 import { frontendClassName, frontendDataAttr, frontendDataAttrs } from "#5vbaqj4pirp3";
-import { type CSSProperties, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { icon, joinClassNames, toString, useRenderCurrentUrl } from "#dqy2d22qyujv";
 import {
   number,
@@ -44,7 +44,6 @@ function renderTabButton(item: tabs_item, activeId: string) {
     {...(toString(item.route)
         ? { [frontendDataAttr("tab-route")]: toString(item.route) }
         : {})}
-    {...(item.hasNestedTabs ? { [frontendDataAttr("tab-has-nested-tabs")]: "true" } : {})}
     hidden={item.hidden === true}
     {...(toString(item.value) ? { value: toString(item.value) } : {})}
     >
@@ -65,51 +64,16 @@ function renderAdvancedTabList(props: tabs_props, model: tabs_model) {
   );
 }
 
-const TABS_ROW_GAP_PX = 8;
-
-function nestedIndicatorLeft(model: tabs_model) {
-  const visibleItems = model.items.filter((item) => item.hidden !== true);
-  const activeIndex = visibleItems.findIndex(
-    (item) => toString(item.id) === model.activeId,
-  );
-  if (activeIndex < 0 || !visibleItems.length) return "50%";
-  const count = visibleItems.length;
-  const gaps = TABS_ROW_GAP_PX * (count - 1);
-  return `calc((100% - ${gaps}px) / ${count} * ${activeIndex + 0.5} + ${activeIndex * TABS_ROW_GAP_PX}px)`;
-}
-
-function nestedIndicatorRow(model: tabs_model) {
-  if (!model.hasNestedTabs) return null;
+function nestedIndicator() {
   return (
-    <div
-    className={frontendClassName("tabs-nested-indicator-row")}
-    {...frontendDataAttrs({ "tabs-nested-indicator-row": "" })}
-    {...frontendDataAttrs({ "state": model.activeHasNestedTabs ? "active" : "inactive" })}
-    hidden={!model.activeHasNestedTabs}
-    style={
-      model.activeHasNestedTabs
-      ? ({
-          "--tabs-nested-indicator-left": nestedIndicatorLeft(model),
-        } as CSSProperties)
-      : undefined
-    }
-    >
-    {icon({
-          className: frontendClassName("tabs-nested-indicator-icon"),
-          spec: "remixicon arrow-down-s-line",
-          [frontendDataAttr("tabs-nested-indicator-icon")]: "",
-    })}
+    <div className={frontendClassName("tabs-nested-indicator-row")} aria-hidden="true">
+    {icon({ className: frontendClassName("tabs-nested-indicator-icon"), spec: "remixicon arrow-down-s-line" })}
     </div>
   );
 }
 
-function tabRows(props: tabs_props, model: tabs_model) {
-  const rows: Array<{ content: ReactNode; row: number }> = [
-    { content: renderAdvancedTabList(props, model), row: 1 },
-  ];
-  const nestedRow = nestedIndicatorRow(model);
-  if (nestedRow) rows.push({ content: nestedRow, row: rows.length + 1 });
-  return rows;
+function tabRows(props: tabs_props, model: tabs_model): Array<{ content: ReactNode; row: number }> {
+  return [{ content: renderAdvancedTabList(props, model), row: 1 }];
 }
 
 function resolvedLeadingRow(model: tabs_model, rows: Array<{ row: number }>) {
@@ -124,8 +88,7 @@ function renderTabsRow(
   row: { content: ReactNode; row: number },
   leadingRow: number,
 ) {
-  if (leadingRow !== row.row)
-  return <div key={`tabs_row_${row.row}`}>{row.content}</div>;
+  if (leadingRow !== row.row) return <div key={`tabs_row_${row.row}`}>{row.content}</div>;
   return (
     <div
     key={`tabs_row_${row.row}`}
@@ -155,9 +118,9 @@ function renderTabsList(props: tabs_props, model: tabs_model) {
     <div
     className={primitiveStackClassName({ className: frontendClassName("tabs-stack"), gap: "sm" })}
     {...frontendDataAttrs({ "tabs-stack": "" })}
-    {...(model.collapseNestedSpacing ? { style: { gap: "0px" } } : {})}
     >
     {rows.map((row) => renderTabsRow(props, row, leadingRow))}
+    {nestedIndicator()}
     </div>
   );
 }
@@ -184,14 +147,6 @@ function renderFamily(props: tabs_props, model: tabs_model) {
     {...((props.familyAttributes || {}) as any)}
     className={model.familyClassName}
     {...frontendDataAttrs({ "tabs-family": "" })}
-    {...(model.hasNestedTabs ? { [frontendDataAttr("tabs-has-nested-tabs")]: "true" } : {})}
-    {...(model.activeHasNestedTabs
-        ? { [frontendDataAttr("tabs-active-has-nested-tabs")]: "true" }
-        : {})}
-    {...(!model.activeHasNestedTabs
-        ? { [frontendDataAttr("tabs-active-has-nested-tabs")]: "false" }
-        : {})}
-    {...(model.familyStyle ? { style: model.familyStyle } : {})}
     >
     {familyContent(props, model)}
     </div>
@@ -209,9 +164,6 @@ function TabsRoot(props: tabs_props) {
     className={toString(props.rootClassName) || undefined}
     {...frontendDataAttrs({ "tabs-root": "" })}
     {...(familyKey ? { [frontendDataAttr("tabs-family-key")]: familyKey } : {})}
-    {...(props.hoistFamilyToParent
-        ? { [frontendDataAttr("tabs-hoist-family")]: "true" }
-        : {})}
     >
     {renderFamily(props, model)}
     </div>
@@ -242,6 +194,7 @@ function AdvancedTabPanel(props: tab_panel_props) {
   return (
     <div
     {...((props.attributes || {}) as any)}
+    {...frontendDataAttrs({ "tabs-pane": "" })}
     id={props.id}
     className={toString(props.className) || undefined}
     hidden={hidden}

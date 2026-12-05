@@ -1,11 +1,12 @@
 import { joinClassNames } from "#dqy2d22qyujv";
 import type { CSSProperties, ReactNode, Ref } from "react";
-import { frontendClassName, frontendDataAttrs, frontendClassNames, frontendCssVar } from "#5vbaqj4pirp3";
+import { frontendClassName, frontendClassNames, frontendContainerClassName, frontendCssVar } from "#5vbaqj4pirp3";
 import { fileTreeDropAttrs } from "./drag.js";
 
 type FileTreeShellProps = {
   bare?: boolean;
   children?: ReactNode;
+  container?: string;
   dropRoot?: boolean;
   dropTarget?: boolean;
   hostRef?: Ref<HTMLDivElement>;
@@ -19,8 +20,8 @@ function FileTreeShell(props: FileTreeShellProps) {
     <div
     ref={props.hostRef}
     {...(props.dropRoot ? fileTreeDropAttrs("") : {})}
-    {...(props.bare ? {} : frontendDataAttrs({ container: "card" }))}
     className={joinClassNames(
+        frontendContainerClassName(props.container),
         frontendClassNames("column", "gap-xs", "overflow-hidden", "file-tree-shell"),
         props.bare ? "" : frontendClassName("padding-sm"),
         frontendClassName(`scroll-min-${props.scrollbarSize || "sm"}`),

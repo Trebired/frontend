@@ -14,7 +14,6 @@ import { dropdownCombobox } from "./aria.js";
 import {
   applyMultiValue,
   applyValue,
-  autoPickSingle,
   clearSingleValue,
   ensureDefaultPlaceholder,
   getMultiMax,
@@ -165,7 +164,7 @@ function bindStaticDropdown(drop) {
   const hidden = getHidden(drop);
   const options = getDropdownOptions(drop);
   registerDropdownOptions(options);
-  autoPickSingle(drop);
+  syncFromHidden(drop);
   if (options instanceof HTMLElement) bindSearchOptions(options);
   bindHiddenSync(drop, hidden);
 

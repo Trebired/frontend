@@ -179,7 +179,9 @@ function buildSourceLanguageScanModel(props: SourceLanguageVisualizerProps) {
   const scannedAt = text(scan.scanned_at);
   const visualLanguages = normalizeVisualLanguages(scannedLanguages);
   return {
+    container: text(props.container),
     hasReadySnapshot: hasReadyLanguageSnapshot(scan, scannedLanguages, scannedAt),
+    itemContainer: text(props.itemContainer),
     lang,
     locale,
     repository,

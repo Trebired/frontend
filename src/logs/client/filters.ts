@@ -14,6 +14,18 @@ export function getLogEntryLevelKey(entry: LogEntry): string {
   return safeStr(entry && entry.level).toLowerCase() || "info";
 }
 
+export function getLogEntryOriginInstance(entry: LogEntry): string {
+  const origin = entry && entry.origin && typeof entry.origin === "object" ? entry.origin : null;
+  return origin && origin.instance != null ? safeStr(origin.instance) : "";
+}
+
+function originInstanceMatches(entry: LogEntry, ui: LogsPage["ui"]) {
+  const selected = ui.originInstanceSelect ? safeStr(ui.originInstanceSelect.value) || "all" : "all";
+  if (selected === "all") return true;
+  const instance = getLogEntryOriginInstance(entry);
+  return !instance || instance === selected;
+}
+
 function entryPassesUiFilters(
   entry: LogEntry,
   config: LogsPage["config"],
@@ -48,6 +60,7 @@ function entryPassesUiFilters(
 
   const lvl = getLogEntryLevelKey(entry);
   if (levelKey !== "all" && lvl !== levelKey) return false;
+  if (!originInstanceMatches(entry, ui)) return false;
 
   if (searchQuery && !getLogEntrySearchText(entry).includes(searchQuery))
   return false;
@@ -111,6 +124,15 @@ export function getGroupsFromLogs(page: LogsPage): string[] {
   return Array.from(set.size ? set : fallbackSet).sort(function(a, b) {
       return a.localeCompare(b);
   });
+}
+
+export function getOriginInstancesFromLogs(page: LogsPage): string[] {
+  const set = new Set<string>();
+  for (const entry of getLoadedLogs(page)) {
+    const instance = getLogEntryOriginInstance(entry);
+    if (instance && entryMatchesConfig(entry, page.config)) set.add(instance);
+  }
+  return Array.from(set).sort((a, b) => Number(a) - Number(b) || a.localeCompare(b));
 }
 
 export function getLevelsFromLogs(page: LogsPage): string[] {

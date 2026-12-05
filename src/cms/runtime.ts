@@ -1,9 +1,10 @@
 import { frontendDataAttr } from "./../namespace/index.js";
+import { CMS_DEFAULT_SITE } from "./site.js";
 
 type CmsRuntimeConfig = { editorOrigins: string[]; enabled: boolean; mediaBase: string };
 
 const CMS_CONFIG_ATTR = frontendDataAttr("cms-config");
-const DEFAULT_MEDIA_BASE = "/content/";
+const DEFAULT_MEDIA_BASE = `/${CMS_DEFAULT_SITE}/`;
 const DISABLED: CmsRuntimeConfig = { editorOrigins: [], enabled: false, mediaBase: DEFAULT_MEDIA_BASE };
 
 function normalizeCmsRuntime(value: unknown): CmsRuntimeConfig {

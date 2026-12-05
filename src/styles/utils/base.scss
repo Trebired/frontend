@@ -253,6 +253,14 @@ ul {
   min-height: 0;
 }
 
+:where(#{ns.class("scroll")}#{ns.class("column")}) > :where(*) {
+  flex-shrink: 0;
+}
+
+:where(#{ns.class("scroll")}#{ns.class("column")}) > :where(#{ns.class("live-region")}) > :where(*) {
+  flex-shrink: 0;
+}
+
 #{ns.class("scroll-min")} {
   #{ns.css-var("scroll-min-size")}: 6px;
   #{ns.css-var("scroll-min-track")}: var(--scroll-track, transparent);

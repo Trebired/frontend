@@ -68,6 +68,35 @@ function applyDynamicSidebarStateSlots(
   });
 }
 
+function unknownStateTree(paths: string[]) {
+  const tree: Record<string, unknown> = {};
+  for (const path of paths) {
+    const parts = path.split(".").filter(Boolean);
+    let node: Record<string, unknown> = tree;
+    parts.forEach((part, index) => {
+        if (index === parts.length - 1) {
+          node[part] = "unknown";
+          return;
+        }
+        const next = node[part] && typeof node[part] === "object" ? node[part] as Record<string, unknown> : {};
+        node[part] = next;
+        node = next;
+    });
+  }
+  return tree;
+}
+
+function markDynamicSidebarStatesUnknown(
+  root: HTMLElement | Document = document,
+  renderers: DynamicSidebarRuntimeRenderers = {},
+) {
+  const scope = root instanceof Document ? root.documentElement : root;
+  const paths = queryAll<HTMLElement>(scope, DYNAMIC_SIDEBAR_STATE_SLOT_SELECTOR)
+  .map((slot) => textValue(slot.getAttribute(frontendDataAttr("sidebar-state-path"))))
+  .filter(Boolean);
+  if (paths.length) applyDynamicSidebarStateSlots(scope, unknownStateTree(paths), renderers);
+}
+
 function slotStatuses(slot: HTMLElement): DynamicSidebarStatuses {
   try {
     const parsed = JSON.parse(slot.getAttribute(frontendDataAttr("sidebar-statuses")) || "{}");
@@ -170,5 +199,6 @@ export {
   applyDynamicSidebarLoaderSlot,
   applyDynamicSidebarLoaderSlots,
   applyDynamicSidebarStateSlots,
+  markDynamicSidebarStatesUnknown,
   setDynamicSidebarLinkDisabled,
 };

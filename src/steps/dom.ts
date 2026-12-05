@@ -1,7 +1,5 @@
-import { frontendClassName, frontendDataAttr } from "#5vbaqj4pirp3";
+import { frontendClassName, frontendContainerClassName, frontendDataAttr } from "#5vbaqj4pirp3";
 import {
-  primitiveCardRowAttrs,
-  primitiveCardRowClassName,
   primitiveInlineRowClassName,
   primitiveStackClassName,
   primitiveTextClassName,
@@ -12,22 +10,18 @@ import type { SharedStepCardInput, SharedStepGroup } from "./model.js";
 import { rebind, softRedirect } from "#xhefk4bgh568";
 import { createDisclosure } from "#z2c0jqmjqds4";
 import { createNumberElement } from "#z1ajnkhjieay";
-import { highlightAttrs, highlightTargetOf } from "#8xdkni5exuif";
+import { highlightAttrs, highlightTargetOf, highlightWhenPresent } from "#8xdkni5exuif";
+import { openHashModal } from "#8rm3pzkj3gge";
 
-function createSharedStepCard(doc: Document, input: SharedStepCardInput) {
+function createSharedStepCard(doc: Document, input: SharedStepCardInput, itemContainer?: string) {
   const message = onlyString(input && input.message);
   if (!message) return null;
 
   const row = doc.createElement("div");
-  row.className = primitiveCardRowClassName({
-      className: primitiveStackClassName({
-          className: frontendClassName("min-height-fit"),
-          gap: "xs",
-      }),
+  row.className = primitiveStackClassName({
+      className: [frontendContainerClassName(itemContainer), frontendClassName("min-height-fit")],
+      gap: "xs",
   });
-  for (const [name, value] of Object.entries(primitiveCardRowAttrs())) {
-    if (value !== undefined) row.setAttribute(name, String(value));
-  }
 
   const header = doc.createElement("div");
   header.className = primitiveInlineRowClassName({ gap: "xs" });
@@ -65,9 +59,37 @@ function stepLinkRow(target: EventTarget | null) {
   return target instanceof Element ? target.closest<HTMLElement>(`[${STEP_HREF_ATTR}]`) : null;
 }
 
+function isExternalHref(href: string) {
+  try {
+    return new URL(href, window.location.href).origin !== window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
+function samePageHash(href: string) {
+  const url = new URL(href, window.location.href);
+  const samePage = url.pathname === window.location.pathname && url.search === window.location.search;
+  return samePage && url.hash ? url.hash : "";
+}
+
+function revealOnPage(hash: string, highlight: string) {
+  if (window.location.hash !== hash) history.replaceState(history.state, "", hash);
+  if (!openHashModal(hash)) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+  if (highlight) highlightWhenPresent(highlight);
+}
+
 function openStepLink(row: HTMLElement | null) {
   const href = row ? onlyString(row.getAttribute(STEP_HREF_ATTR)) : "";
-  if (href) void softRedirect(href, { highlight: highlightTargetOf(row) || undefined });
+  if (!href) return;
+  if (isExternalHref(href)) {
+    window.open(href, "_blank", "noopener,noreferrer");
+    return;
+  }
+  const highlight = highlightTargetOf(row) || "";
+  const hash = samePageHash(href);
+  if (hash) return revealOnPage(hash, highlight);
+  void softRedirect(href, { highlight: highlight || undefined });
 }
 
 function bindStepLinks() {
@@ -115,24 +137,24 @@ function groupHeaderTemplate(container: HTMLElement, key: string) {
   return templates.find((template) => template.getAttribute(GROUP_HEADER_ATTR) === key) || null;
 }
 
-function stepCardsList(doc: Document, group: SharedStepGroup) {
+function stepCardsList(doc: Document, group: SharedStepGroup, itemContainer: string) {
   const list = doc.createElement("div");
   list.className = primitiveStackClassName({ gap: "xs" });
   list.setAttribute(frontendDataAttr("steps-group-list"), group.key);
   group.steps.forEach((entry) => {
-      const card = createSharedStepCard(doc, entry);
+      const card = createSharedStepCard(doc, entry, itemContainer);
       if (card) list.appendChild(card);
   });
   return list;
 }
 
-function createCardStepGroup(doc: Document, group: SharedStepGroup, template: HTMLTemplateElement) {
+function createCardStepGroup(doc: Document, group: SharedStepGroup, template: HTMLTemplateElement, itemContainer: string) {
   const wrapper = doc.createElement("section");
   wrapper.setAttribute(frontendDataAttr("steps-group"), group.key);
   wrapper.setAttribute(CARD_GROUP_ATTR, "");
   wrapper.appendChild(template.content.cloneNode(true));
   const slot = wrapper.querySelector<HTMLElement>(`[${frontendDataAttr("steps-group-slot")}]`);
-  const list = stepCardsList(doc, group);
+  const list = stepCardsList(doc, group, itemContainer);
   if (slot) slot.replaceChildren(...Array.from(list.childNodes));
   else wrapper.appendChild(list);
   wrapper.querySelectorAll(`[${frontendDataAttr("steps-group-count")}]`).forEach((count) => {
@@ -141,9 +163,9 @@ function createCardStepGroup(doc: Document, group: SharedStepGroup, template: HT
   return wrapper;
 }
 
-function createSharedStepGroup(doc: Document, group: SharedStepGroup, container: HTMLElement) {
+function createSharedStepGroup(doc: Document, group: SharedStepGroup, container: HTMLElement, itemContainer: string) {
   const template = groupHeaderTemplate(container, group.key);
-  if (template) return createCardStepGroup(doc, group, template);
+  if (template) return createCardStepGroup(doc, group, template, itemContainer);
 
   const wrapper = doc.createElement("section");
   wrapper.className = primitiveStackClassName({ gap: "xs" });
@@ -169,7 +191,7 @@ function createSharedStepGroup(doc: Document, group: SharedStepGroup, container:
   }
 
   wrapper.appendChild(header);
-  wrapper.appendChild(stepCardsList(doc, group));
+  wrapper.appendChild(stepCardsList(doc, group, itemContainer));
   return wrapper;
 }
 
@@ -190,10 +212,16 @@ function rebindInserted(section: HTMLElement, openKeys: Set<string>) {
   section.querySelectorAll<HTMLElement>(DISCLOSURE_SELECTOR).forEach((root) => createDisclosure(root)?.open(false));
 }
 
+function panelItemContainer(container: HTMLElement) {
+  const panel = container.closest(`[${frontendDataAttr("steps-panel")}]`);
+  return onlyString(panel && panel.getAttribute(frontendDataAttr("item-container")));
+}
+
 function renderSharedSteps(
   doc: Document,
   container: HTMLElement,
   stepsInput: unknown,
+  itemContainer = panelItemContainer(container),
 ) {
   const openKeys = openCardGroupKeys(container);
   container.innerHTML = "";
@@ -211,10 +239,10 @@ function renderSharedSteps(
     .slice()
     .reverse()
     .forEach((entry) => {
-        const card = createSharedStepCard(doc, entry);
+        const card = createSharedStepCard(doc, entry, itemContainer);
         if (card) container.appendChild(card);
     });
-    const sections = grouped.map((group) => createSharedStepGroup(doc, group, container));
+    const sections = grouped.map((group) => createSharedStepGroup(doc, group, container, itemContainer));
     sections.forEach((section) => container.appendChild(section));
     sections.filter((section) => section.hasAttribute(CARD_GROUP_ATTR)).forEach((section) => rebindInserted(section, openKeys));
     return;
@@ -224,7 +252,7 @@ function renderSharedSteps(
   .slice()
   .reverse()
   .forEach((entry) => {
-      const card = createSharedStepCard(doc, entry);
+      const card = createSharedStepCard(doc, entry, itemContainer);
       if (card) container.appendChild(card);
   });
 }

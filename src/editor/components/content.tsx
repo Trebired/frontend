@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from "react";
-import { card } from "#6hfutrhvm6x6";
+import { container } from "#6hfutrhvm6x6";
 import { Text, primitiveStackClassName } from "#hzrmwbvgt2ax";
 import type { EditorContentProps, EditorSidebarProps } from "./types.js";
 import { frontendClassName, frontendClassNames, frontendDataAttr, frontendDataAttrs } from "#5vbaqj4pirp3";
@@ -12,7 +12,7 @@ function editor_content(props: EditorContentProps) {
   ).trim();
   return (
     <div className={className}>
-    {editorCardHeader(props.title, props.description)}
+    {editorCardHeader(props.title, props.description, props.container)}
     <div className={surfaceClassName} style={surfaceStyle(props, minHeight)}>
     {editor_content_body(props, minHeight)}
     </div>
@@ -47,9 +47,10 @@ function editor_content_body(props: EditorContentProps, minHeight: number) {
 }
 
 function editor_sidebar(props: EditorSidebarProps) {
-  return card({
+  return container({
       className: props.className,
       gap: "xs",
+      name: props.container,
       noShrink: true,
       style: props.style,
       children: (
@@ -64,9 +65,10 @@ function editor_sidebar(props: EditorSidebarProps) {
   });
 }
 
-function editorCardHeader(title: ReactNode, description?: ReactNode) {
-  return card({
+function editorCardHeader(title: ReactNode, description?: ReactNode, name?: string) {
+  return container({
       gap: "xs",
+      name,
       children: (
         <>
         <strong>{title}</strong>

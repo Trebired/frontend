@@ -25,6 +25,7 @@ function view(props: view_props) {
     {
       id: model.ids.root,
       className: model.resolvedRootClassName,
+      [frontendDataAttr("item-container")]: model.itemContainer || undefined,
       [frontendDataAttr("logs-partial")]: "",
       [frontendDataAttr("logs-instance-id")]: model.logsInstanceId,
     },
@@ -40,6 +41,7 @@ function view(props: view_props) {
     })}
     />
     {canvas_panel({
+          container: model.container,
           content: content({ ids: model.ids }),
           contentClassName: primitiveStackClassName({
               className: [

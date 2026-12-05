@@ -168,15 +168,21 @@
 
 #{ns.data("href")},
 
-#{ns.data("external-href")} {
+#{ns.data("external-href")},
+
+#{ns.data("action-modal")} {
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 #{ns.data("action-trigger")} *,
 
 #{ns.data("href")} *,
 
-#{ns.data("external-href")} * {
+#{ns.data("external-href")} *,
+
+#{ns.data("action-modal")} * {
   cursor: inherit;
 }
 

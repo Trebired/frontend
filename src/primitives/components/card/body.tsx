@@ -8,8 +8,6 @@ import type {
   attr_map,
 } from "#xb7hv37sq5h5";
 import {
-  primitiveCardRowAttrs,
-  primitiveCardRowClassName,
   primitiveGridClassName,
   primitiveInlineRowClassName,
   primitiveStackClassName,
@@ -17,7 +15,7 @@ import {
 } from "#0rl8rpgzssot";
 import { InlineRow, Stack } from "#tlkyab3pczjn";
 import { joinClassNames, toText, wrapTriggerHostNode } from "#6mupcizo1mwq";
-import { frontendClassName, frontendDataAttrs } from "#5vbaqj4pirp3";
+import { frontendClassName, frontendContainerClassName, frontendDataAttrs } from "#5vbaqj4pirp3";
 import { INTERACTIVE_TARGET_SELECTOR } from "#er0dlx1gtbzh";
 
 const CARD_BODY_DIVIDER_CLASS = frontendClassName("card-body-divider");
@@ -184,6 +182,7 @@ function contentBlock(
     >
     {options.hasIcon ? iconBlock(props, options.showDivider) : null}
     {contentColumn(props, options.showTitleMeta, options.showActions, options.showSegments)}
+    {props.aside ? <div className={frontendClassName("card-body-aside")}>{props.aside}</div> : null}
     </div>
   );
 }
@@ -202,8 +201,7 @@ function selectCardNode(
     aria-disabled={disabled ? "true" : undefined}
     aria-selected={selected ? "true" : "false"}
     className={className || undefined}
-    {...primitiveCardRowAttrs({ excluded: Boolean(props.select && !selected), selected })}
-    {...frontendDataAttrs({ "card-row": "" })}
+    {...frontendDataAttrs({ "card-item": "", "excluded": selected ? undefined : "true", "selected": selected ? "true" : undefined })}
     {...frontendDataAttrs({ "select-card": "" })}
     {...frontendDataAttrs({ "value": toText(props.select?.value) || undefined })}
     role="button"
@@ -229,11 +227,7 @@ function bodyState(props: BodyProps) {
   const showIcon = typeConfig.icon !== false;
   const selected = (props.select && props.select.selected === true) || props.active === true;
   return {
-    baseClassName: primitiveCardRowClassName({
-        className: props.className,
-        excluded: Boolean(props.select && !selected),
-        selected,
-    }),
+    baseClassName: joinClassNames(frontendContainerClassName(props.container), props.className),
     bodyClassName: stripGapClasses(toText(props.bodyClassName)),
     disabled: props.select && props.select.disabled === true,
     options: {
@@ -276,8 +270,7 @@ function plainBodyNode(props: BodyProps, baseClassName: string, content: ReactNo
     {...((props.dataAttrs || {}) as attr_map)}
     id={props.id}
     className={baseClassName || undefined}
-    {...primitiveCardRowAttrs({ selected })}
-    {...frontendDataAttrs({ "card-row": "" })}
+    {...frontendDataAttrs({ "card-item": "", "selected": selected ? "true" : undefined })}
     {...activationProps(props)}
     >
     {content}
@@ -322,13 +315,14 @@ function selectFocusIndex(items: SelectCardItem[]) {
   return items.findIndex((item) => item.disabled !== true);
 }
 
-function selectCardItem(item: SelectCardItem, index: number, showIcon: boolean, focusIndex: number) {
+function selectCardItem(item: SelectCardItem, index: number, showIcon: boolean, focusIndex: number, container?: string) {
   const value = toText(item.value);
   const key = toText(item.id, value || `select-card-${index}`);
   return (
     <span key={key} style={{ display: "contents" }}>
     {card_body({
           className: joinClassNames(frontendClassName("height-max"), item.className),
+          container,
           dataAttrs: item.attrs,
           extra: selectExtra(item),
           icon: showIcon && item.iconSpec ? <Icon spec={item.iconSpec} /> : null,
@@ -359,7 +353,7 @@ function select(props: SelectCardsProps) {
     {props.name ? (
         <input {...frontendDataAttrs({ "select-cards-input": "" })} name={props.name} type="hidden" value={toText(chosen && chosen.value)} />
       ) : null}
-    {items.map((item, index) => selectCardItem(item, index, props.icon === true, focusIndex))}
+    {items.map((item, index) => selectCardItem(item, index, props.icon === true, focusIndex, props.itemContainer))}
     </div>
   );
 }

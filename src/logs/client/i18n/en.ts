@@ -1,6 +1,8 @@
 import { defineMessages } from "#aq4qe9opqpbm";
 
 export default defineMessages({
+    allInstances: "All instances",
+    instance: "Instance {{index}}",
     addMarker: "Add marker",
     clickOpenDetails: "Click to open details",
     connectingLogs: "Connecting logs...",

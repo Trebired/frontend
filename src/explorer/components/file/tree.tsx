@@ -31,6 +31,7 @@ type FileTreeViewProps = {
   autoExpandPaths?: string[];
   bare?: boolean;
   canMove?: FileTreeMoveCheck;
+  container?: string;
   dragHandleLabel?: string;
   onMove?: FileTreeMoveHandler;
   rootLabel?: string;
@@ -193,6 +194,7 @@ function renderInteractiveFileTree(options: any) {
   return (
     <FileTreeShell
     bare={options.props.bare === true}
+    container={options.props.container}
     dropRoot={options.drag.enabled}
     dropTarget={options.drag.state.active && options.drag.state.target === ""}
     hostRef={options.hostRef}
@@ -318,6 +320,7 @@ function renderStaticFileTree(options: any) {
   return (
     <StaticFileTreeView
     bare={options.props.bare === true}
+    container={options.props.container}
     highlightedPaths={options.highlightedPaths}
     hostRef={options.hostRef}
     initialOpenState={options.initialOpenState}

@@ -22,6 +22,7 @@ function renderFileTreeExplorer(container: HTMLElement | null, input: any) {
   root.render(createElement(FileTreeView, {
         autoExpandPaths: Array.isArray(source.autoExpandPaths) ? source.autoExpandPaths : [],
         canMove: typeof source.canMove === "function" ? source.canMove : undefined,
+        container: text(source.container) || undefined,
         dragHandleLabel: text(source.dragHandleLabel),
         height: Number(source.height) > 0 ? Number(source.height) : undefined,
         onMove: typeof source.onMove === "function" ? source.onMove : undefined,

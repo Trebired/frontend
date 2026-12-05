@@ -49,3 +49,17 @@
   font-family: inherit !important;
   line-height: inherit;
 }
+
+$code-token-fallbacks: (
+  "key": #9cdcfe,
+  "literal": #569cd6,
+  "number": #b5cea8,
+  "punctuation": #d4d4d4,
+  "string": #ce9178,
+);
+
+@each $type, $fallback in $code-token-fallbacks {
+  #{ns.data("code-token", $type)} {
+    color: var(#{ns.css-var("code-token-#{$type}")}, #{$fallback});
+  }
+}

@@ -11,8 +11,7 @@ import {
   InlineRow,
   Text,
   circle,
-  primitiveCardAttrs,
-  primitiveCardClassName,
+  primitiveContainerClassName,
   primitiveInlineRowClassName,
 } from "#hzrmwbvgt2ax";
 import { toText, type search_remote_config } from "./model.js";
@@ -20,6 +19,7 @@ import { toText, type search_remote_config } from "./model.js";
 type search_filter_node = ReactNode | null | undefined | false;
 
 type search_props = {
+  container?: string;
   description?: ReactNode;
   familyKey: string;
   filters?: search_filter_node[];
@@ -77,7 +77,7 @@ function searchControls(props: search_props) {
       "search-controls",
       attrs,
       config,
-      <div className={primitiveCardClassName({ gap: "xs" })} {...primitiveCardAttrs()}>
+      <div className={primitiveContainerClassName({ gap: "xs", name: props.container })}>
       <InlineRow className={frontendClassName("content-filter-bar")} gap="xs">
       {controlsRow(props)}
       </InlineRow>
@@ -90,10 +90,11 @@ function searchControls(props: search_props) {
     "search-controls",
     attrs,
     config,
-    <div className={primitiveCardClassName({
+    <div className={primitiveContainerClassName({
           className: primitiveInlineRowClassName({ className: frontendClassName("content-filter-bar"), gap: "xs" }),
           layout: "none",
-    })} {...primitiveCardAttrs()}>
+          name: props.container,
+    })}>
     {controlsRow(props)}
     </div>,
   );

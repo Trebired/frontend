@@ -1,4 +1,4 @@
-import { frontendClassName, frontendClassNames, frontendDataAttr } from "#5vbaqj4pirp3";
+import { frontendClassName, frontendClassNames, frontendContainerClassName, frontendDataAttr } from "#5vbaqj4pirp3";
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { buildLogLineViews } from "./line.js";
@@ -48,6 +48,22 @@ function useForceBottom(
     }, [emptyText, forceBottomVersion, scrollBox, views.length]);
 }
 
+function useStickOnResize(scrollBox, contentRef, canForceBottomRef) {
+  useEffect(() => {
+      if (!scrollBox || typeof ResizeObserver !== "function") return undefined;
+      const observer = new ResizeObserver(function() {
+          const canForce = canForceBottomRef.current;
+          if (typeof canForce === "function" && !canForce()) return;
+          scrollBox.scrollTop = Math.max(0, scrollBox.scrollHeight - scrollBox.clientHeight);
+      });
+      observer.observe(scrollBox);
+      if (contentRef.current) observer.observe(contentRef.current);
+      return function cleanup() {
+        observer.disconnect();
+      };
+    }, [scrollBox]);
+}
+
 function useScrollCallback(scrollBox, onViewportScrollRef) {
   useEffect(() => {
       if (!scrollBox) return undefined;
@@ -77,7 +93,7 @@ function useEscapeBottom(scrollBox, onViewportEscapeBottomRef) {
       let touchStartY = 0;
       const escapeBottom = () => {
         const onEscape = onViewportEscapeBottomRef.current;
-        if (typeof onEscape === "function") onEscape();
+        if (scrollBox.scrollHeight > scrollBox.clientHeight && typeof onEscape === "function") onEscape();
       };
       const handleWheel = (event) => {
         if (event.deltaY < 0) escapeBottom();
@@ -117,15 +133,50 @@ function useEscapeBottom(scrollBox, onViewportEscapeBottomRef) {
     }, [scrollBox]);
 }
 
-function emptyChildren(emptyText) {
+function usePointerEscape(scrollBox, onViewportEscapeBottomRef) {
+  useEffect(() => {
+      if (!scrollBox) return undefined;
+
+      let pointerHeld = false;
+      const escapeBottom = () => {
+        const onEscape = onViewportEscapeBottomRef.current;
+        if (scrollBox.scrollHeight > scrollBox.clientHeight && typeof onEscape === "function") onEscape();
+      };
+      const handlePointerDown = (event) => {
+        const onScrollbar = event.offsetX >= scrollBox.clientWidth || event.offsetY >= scrollBox.clientHeight;
+        if (onScrollbar || event.button === 1) escapeBottom();
+        else pointerHeld = true;
+      };
+      const handlePointerUp = () => {
+        pointerHeld = false;
+      };
+      const handleScroll = () => {
+        if (pointerHeld && scrollBox.scrollHeight - scrollBox.clientHeight - scrollBox.scrollTop > 2) escapeBottom();
+      };
+
+      scrollBox.addEventListener("pointerdown", handlePointerDown);
+      scrollBox.addEventListener("scroll", handleScroll, { passive: true });
+      window.addEventListener("pointerup", handlePointerUp);
+      window.addEventListener("pointercancel", handlePointerUp);
+      return function cleanup() {
+        scrollBox.removeEventListener("pointerdown", handlePointerDown);
+        scrollBox.removeEventListener("scroll", handleScroll);
+        window.removeEventListener("pointerup", handlePointerUp);
+        window.removeEventListener("pointercancel", handlePointerUp);
+      };
+    }, [scrollBox]);
+}
+
+function emptyChildren(emptyText, itemContainer) {
   if (!emptyText) return null;
   return [
     React.createElement(
       "div",
       {
         key: "empty",
-        className: frontendClassNames("padding-xs2", "min-height-fit"),
-        [frontendDataAttr("container")]: "log-line",
+        className: [frontendContainerClassName(itemContainer), frontendClassNames("padding-xs2", "min-height-fit")]
+        .filter(Boolean)
+        .join(" "),
         [frontendDataAttr("role")]: "text",
       },
       emptyText,
@@ -147,9 +198,10 @@ function rawChildren(rawMode, rawLines) {
   ];
 }
 
-function rowChildren(views, onOpen, onToggleMarker) {
+function rowChildren(views, onOpen, onToggleMarker, itemContainer) {
   return views.map((view) =>
     React.createElement(LogRow, {
+        itemContainer,
         key: view.logKey,
         view,
         onOpen,
@@ -160,9 +212,9 @@ function rowChildren(views, onOpen, onToggleMarker) {
 
 function viewportChildren(props) {
   return (
-    emptyChildren(props.emptyText) ||
+    emptyChildren(props.emptyText, props.itemContainer) ||
       rawChildren(props.rawMode, props.rawLines) ||
-      rowChildren(props.views, props.onOpen, props.onToggleMarker)
+      rowChildren(props.views, props.onOpen, props.onToggleMarker, props.itemContainer)
   );
 }
 
@@ -175,8 +227,11 @@ function LogViewport(props) {
     props.forceBottomVersion,
     refs.canForceBottomRef,
   );
+  const contentRef = useRef(null);
   useScrollCallback(props.scrollBox, refs.onViewportScrollRef);
   useEscapeBottom(props.scrollBox, refs.onViewportEscapeBottomRef);
+  usePointerEscape(props.scrollBox, refs.onViewportEscapeBottomRef);
+  useStickOnResize(props.scrollBox, contentRef, refs.canForceBottomRef);
 
   return React.createElement(
     React.Fragment,
@@ -185,6 +240,7 @@ function LogViewport(props) {
       "div",
       {
         className: frontendClassNames("log-box-content", "divided"),
+        ref: contentRef,
       },
       viewportChildren(props),
     ),
@@ -214,6 +270,11 @@ function renderOptions(options) {
     rawLines: options.rawLines || "",
     rawMode: options.rawMode === true,
   };
+}
+
+function viewItemContainer(page: LogsPage) {
+  const root = page && page.ui ? page.ui.root : null;
+  return root ? String(root.getAttribute(frontendDataAttr("item-container")) || "").trim() : "";
 }
 
 export function renderLogViewport(
@@ -249,6 +310,7 @@ export function renderLogViewport(
         scrollBox,
         views,
         forceBottomVersion: Number(page.state.forceBottomVersion || 0),
+        itemContainer: viewItemContainer(page),
         ...renderOptions(options),
     }),
   );

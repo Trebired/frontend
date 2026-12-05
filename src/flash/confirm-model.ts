@@ -6,6 +6,12 @@ import type {
   FlashType,
 } from "./types.js";
 import { toText as text } from "#ndsvdqv80epr";
+import { actionLabel } from "./../actions/labels.js";
+import { documentLanguageTag } from "./../dom/index.js";
+
+function dialogLabel(key: "cancel" | "ok") {
+  return actionLabel(key, documentLanguageTag());
+}
 
 function buildConfirmModel(
   message: unknown,
@@ -18,8 +24,8 @@ function buildConfirmModel(
   const confirmMode = normalizeConfirmMode(opts.confirmType || opts.confirmMode || opts.mode || "classic");
   const confirmationText = text(opts.confirmationText);
   return {
-    cancelText: text(opts.cancelText, "Cancel"),
-    confirmButtonText: text(opts.confirmButtonText || opts.confirmText, "OK"),
+    cancelText: text(opts.cancelText, dialogLabel("cancel")),
+    confirmButtonText: text(opts.confirmButtonText || opts.confirmText, dialogLabel("ok")),
     confirmMode,
     confirmationText,
     description: text(description),
@@ -44,7 +50,7 @@ function buildVariantConfirmModel(options: ConfirmOptions): ConfirmModel | null 
   : "";
   const copy = variantCopy(variant, subject, target);
   return {
-    cancelText: text(options.cancelText, "Cancel"),
+    cancelText: text(options.cancelText, dialogLabel("cancel")),
     confirmButtonText: text(options.confirmButtonText || options.confirmText, copy.button),
     confirmMode,
     confirmationText,
@@ -95,5 +101,6 @@ function normalizeConfirmMode(value: unknown): "classic" | "text" {
 
 export {
   buildConfirmModel,
+  dialogLabel,
   normalizeConfirmMode,
 };

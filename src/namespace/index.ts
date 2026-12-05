@@ -26,6 +26,20 @@ function frontendClassName(name: string): string {
   return className(name);
 }
 
+function frontendContainerClassName(name?: string | null, variant?: string | null): string {
+  const container = String(name || "").trim();
+  if (!container) return "";
+  const block = `${FRONTEND_CONTAINER_PREFIX}-${container}`;
+  const modifier = String(variant || "").trim();
+  return modifier ? `${block} ${block}--${modifier}` : block;
+}
+
+function frontendContainerPartClassName(name?: string | null, part?: string | null): string {
+  const container = String(name || "").trim();
+  const element = String(part || "").trim();
+  return container && element ? `${FRONTEND_CONTAINER_PREFIX}-${container}__${element}` : "";
+}
+
 function frontendElementClass(block: string, element: string): string {
   return elementClass(block, element);
 }
@@ -77,6 +91,8 @@ export {
   FRONTEND_PREFIX,
   frontendClassName,
   frontendClassNames,
+  frontendContainerClassName,
+  frontendContainerPartClassName,
   frontendCssVar,
   frontendCssVarRef,
   frontendDataAttr,

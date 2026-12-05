@@ -38,6 +38,7 @@ function productShellNavSidebar(
     content={<ProductShellNavLinks context={context} linksId="sidebar_links" nav={nav} />}
     footerActions={(
         <ProductShellSidebarDefaultControls
+        container={nav.container}
         labels={labels}
         lang={String(context.shell.lang ?? "en")}
         productName={String(product?.name ?? "")}

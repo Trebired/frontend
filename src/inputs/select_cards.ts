@@ -23,10 +23,10 @@ function applyCardState(card: HTMLElement, selected: boolean) {
   card.classList.toggle("selected", selected);
   card.classList.toggle("excluded", !selected);
   card.setAttribute("aria-selected", selected ? "true" : "false");
-  if (selected) card.setAttribute(frontendDataAttr("card-selected"), "true");
-  else card.removeAttribute(frontendDataAttr("card-selected"));
-  if (selected) card.removeAttribute(frontendDataAttr("card-excluded"));
-  else card.setAttribute(frontendDataAttr("card-excluded"), "true");
+  if (selected) card.setAttribute(frontendDataAttr("selected"), "true");
+  else card.removeAttribute(frontendDataAttr("selected"));
+  if (selected) card.removeAttribute(frontendDataAttr("excluded"));
+  else card.setAttribute(frontendDataAttr("excluded"), "true");
   card.tabIndex = !cardDisabled(card) && selected ? 0 : -1;
 }
 
@@ -90,6 +90,7 @@ function selectedCardValue(group: HTMLElement | null) {
 }
 
 export {
+  applyCardState as applySelectCardState,
   SELECT_CARD_EVENT,
   SELECT_CARD_SELECTOR,
   SELECT_CARDS_SELECTOR,

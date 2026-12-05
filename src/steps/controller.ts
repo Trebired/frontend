@@ -1,13 +1,13 @@
 import { resolveDocumentTarget } from "#er0dlx1gtbzh";
 import { createDisclosure } from "#z2c0jqmjqds4";
 import { bindStepLinks, renderSharedSteps } from "./dom.js";
+import { stepsEnded } from "./model.js";
 import { readPanelRecord } from "./record.js";
-import { scheduleStepsSave } from "./save.js";
 import { frontendDataAttr, frontendDataSelector } from "#5vbaqj4pirp3";
-import { cssTimeMs, cssToken } from "./../dom/motion.js";
 
 const lastSteps = new WeakMap();
 const actionControls = new Set<HTMLElement>();
+const busyDisabled = new WeakSet<HTMLElement>();
 
 function resolveEl(target) {
   if (!target) return null;
@@ -32,19 +32,33 @@ function stepsOf(panel) {
   return lastSteps.get(panel);
 }
 
-function changed(panel) {
-  scheduleStepsSave(panel, stepsOf(panel));
+function syncTitle(panel: HTMLElement) {
+  const root = panel.closest(frontendDataSelector("disclosure")) || panel;
+  const title = root.querySelector(frontendDataSelector("steps-title"));
+  const name = stepsEnded(stepsOf(panel)) ? "steps-last-title" : "steps-default-title";
+  const text = panel.getAttribute(frontendDataAttr(name));
+  if (title && text) title.textContent = text;
+}
+
+function syncCopy(panel: HTMLElement) {
+  const copy = panel.querySelector(frontendDataSelector("steps-copy"));
+  if (!copy) return;
+  const steps = stepsOf(panel);
+  const last = steps.length ? steps[steps.length - 1] : null;
+  const message = last && last.message ? String(last.message) : "";
+  copy.textContent = message || panel.getAttribute(frontendDataAttr("steps-default-copy")) || "";
 }
 
 function paint(panel) {
   const list = panel.querySelector(frontendDataSelector("steps-list"));
   if (list) renderSharedSteps(document, list, stepsOf(panel));
-  changed(panel);
+  syncTitle(panel);
+  syncCopy(panel);
 }
 
-function markStepsChanged(target) {
+function readStepsPanelRecord(target) {
   const panel = resolvePanel(target);
-  if (panel) changed(panel);
+  return panel ? readPanelRecord(panel) : null;
 }
 
 function renderStepsPanel(target, entries) {
@@ -52,22 +66,6 @@ function renderStepsPanel(target, entries) {
   if (!panel) return;
   if (Array.isArray(entries)) lastSteps.set(panel, entries.slice());
   paint(panel);
-}
-
-function push(target, entry) {
-  const panel = resolvePanel(target);
-  if (!panel || !entry) return;
-  const entries = stepsOf(panel);
-  entries.push(entry);
-  lastSteps.set(panel, entries);
-  paint(panel);
-}
-
-function setCopyMessage(target, message) {
-  const panel = resolvePanel(target);
-  const el = panel && panel.querySelector(frontendDataSelector("steps-copy"));
-  if (el && message) el.textContent = String(message);
-  if (panel) changed(panel);
 }
 
 function open(target) {
@@ -92,7 +90,6 @@ function setStepsProgress(target, percentInput) {
     bar.style.removeProperty("--progress-percent");
     if (fill) fill.style.width = "";
     if (labelEl) labelEl.textContent = "";
-    changed(panel);
     return;
   }
 
@@ -102,26 +99,6 @@ function setStepsProgress(target, percentInput) {
   bar.style.setProperty("--progress-percent", clamped + "%");
   if (fill) fill.style.width = clamped + "%";
   if (labelEl) labelEl.textContent = label;
-  changed(panel);
-}
-
-function begin(target) {
-  const panel = resolvePanel(target);
-  if (!panel) return;
-
-  lastSteps.set(panel, []);
-  const list = panel.querySelector(frontendDataSelector("steps-list"));
-  if (list) list.innerHTML = "";
-  setStepsProgress(panel, 0);
-  changed(panel);
-  open(panel);
-
-  if (list && typeof list.animate === "function") {
-    list.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: cssTimeMs(list, "ui-steps-motion-duration", 180),
-        easing: cssToken(list, "ui-steps-motion-easing", "ease"),
-    });
-  }
 }
 
 function collectControls(scope): HTMLElement[] {
@@ -151,35 +128,34 @@ function registerActionControls(controls) {
 }
 
 function setActionsBusy(scope, busy) {
-  const controls = collectControls(scope);
-  for (const control of controls) {
-    if (busy) control.setAttribute("disabled", "true");
-    else control.removeAttribute("disabled");
+  for (const control of collectControls(scope)) {
+    if (busy && !control.hasAttribute("disabled")) {
+      busyDisabled.add(control);
+      control.setAttribute("disabled", "true");
+    }
+    if (!busy && busyDisabled.has(control)) {
+      busyDisabled.delete(control);
+      control.removeAttribute("disabled");
+    }
   }
 }
 
 const stepsController = {
-  markStepsChanged,
   resolvePanel,
+  readRecord: readStepsPanelRecord,
   renderStepsPanel,
-  push,
-  setCopyMessage,
   open,
   progress: setStepsProgress,
-  begin,
   registerActionControls,
   setActionsBusy,
 };
 
 export {
-  markStepsChanged,
   resolvePanel,
+  readStepsPanelRecord,
   renderStepsPanel,
-  push,
-  setCopyMessage,
   open,
   setStepsProgress as progress,
-  begin,
   registerActionControls,
   setActionsBusy,
 };

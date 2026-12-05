@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 
 import { Icon, type IconProps } from "#lbkpzw8nphru";
-import { Card } from "#4woymc9xhupl";
+import { Container } from "#4woymc9xhupl";
 import {
   button as primitiveButton,
   pill as primitivePill,
@@ -108,7 +108,7 @@ function graphTime(value: string, _format?: string, options: { fallback?: string
 }
 
 export {
-  Card,
+  Container,
   appendClassName,
   button,
   createLocalTranslator,

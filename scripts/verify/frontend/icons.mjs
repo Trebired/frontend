@@ -187,7 +187,6 @@ function verifyMaterialIconHelpers(iconServer, tmp) {
         fileExtensions: { js: "javascript" },
         folder: "folder-src",
         folderNames: { src: "folder-src" },
-        languageIds: { javascript: "javascript" },
     }),
   );
   const options = {
@@ -199,7 +198,7 @@ function verifyMaterialIconHelpers(iconServer, tmp) {
     "material-icon-theme:javascript",
   );
   assert.equal(
-    iconServer.resolveMaterialFileIconSpec("index.js", "", options),
+    iconServer.resolveMaterialFileIconSpec("index.js", options),
     "material-icon-theme:javascript",
   );
   assert.equal(

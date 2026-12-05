@@ -24,8 +24,6 @@ export {
   resolveMaterialFileIconSpec,
   resolveMaterialFolderIconId,
   resolveMaterialFolderIconSpec,
-  resolveMaterialLanguageIconId,
-  resolveMaterialLanguageIconSpec,
   resolveMaterialThemeIconSpec,
   withIconServerRenderer,
 } from "#wwj1o2wv6dor";
@@ -219,4 +217,17 @@ export {
 export type *from "./theme.js";
 export { createSiteSearchIndex, SITE_SEARCH_DIR, siteSearchPath } from "./../search/site/build.js";
 export type { SiteSearchFile, SiteSearchIndex, SiteSearchIndexOptions, SiteSearchMeta, SiteSearchPage } from "./../search/site/build.js";
-export { CMS_CONTENT_FILE, CMS_MEDIA_DIR, copyCmsMedia, readCmsDocument, writeCmsManifest } from "./cms.js";
+export { writeCmsManifest } from "./cms.js";
+export {
+  CMS_MEDIA_DIR,
+  cmsDatabaseSchema,
+  copyCmsMedia,
+  ensureCmsSchema,
+  listCmsVersions,
+  publishCmsContent,
+  readCmsContent,
+  readCmsDocument,
+  readCmsMediaNames,
+  readCmsVersion,
+} from "./cms_database.js";
+export type { CmsDatabaseSource, CmsMediaFile, CmsPublishInput, CmsQuery, CmsVersion } from "./cms_database.js";

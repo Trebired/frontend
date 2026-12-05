@@ -7,6 +7,7 @@ import { createDialogFlash, makeButton } from "./elements.js";
 import { ensureFlashStack, hideFlashElement, layoutFlashStack } from "./stack.js";
 import {
   buildConfirmModel,
+  dialogLabel,
   normalizeConfirmMode,
 } from "./confirm-model.js";
 import type {
@@ -52,15 +53,15 @@ function confirm(message: unknown, description = "", options: ConfirmOptions = {
       const controls = createDialogFlash(model.type, model.title, model.description, {
           progressTone: model.progressTone,
       });
-      const body = controls.element.querySelector(`.${frontendElementClass("flash", "body")}`);
+      const body = controls.body;
       const actions = document.createElement("div");
       actions.className = frontendElementClass("flash", "actions");
       const cancel = makeButton(model.cancelText, DIALOG_BUTTON_CLASS);
       const ok = makeButton(model.confirmButtonText, DIALOG_BUTTON_STRONG_CLASS);
       const input = createConfirmInput(model, ok);
-      if (input) body?.appendChild(input);
+      if (input) body.appendChild(input);
       actions.append(cancel, ok);
-      body?.appendChild(actions);
+      body.appendChild(actions);
       stack.appendChild(controls.element);
       const timeoutRef: { id?: number } = {};
       const finishConfirmDialog = createDialogFinisher(stack, controls.element, resolve, timeoutRef);
@@ -107,7 +108,7 @@ function prompt(message: unknown, description = "", options: PromptOptions = {})
           progressTone: options.progressTone || options.progressType || "info",
       });
       const form = createPromptForm(options);
-      controls.element.querySelector(`.${frontendElementClass("flash", "body")}`)?.appendChild(form);
+      controls.body.appendChild(form);
       stack.appendChild(controls.element);
       const timeoutRef: { id?: number } = {};
       const finishPromptDialog = createDialogFinisher(stack, controls.element, resolve, timeoutRef);
@@ -129,8 +130,8 @@ function createPromptForm(options: PromptOptions) {
   const actions = document.createElement("div");
   actions.className = frontendElementClass("flash", "actions");
   actions.append(
-    makeButton(options.cancelText || "Cancel", DIALOG_BUTTON_CLASS),
-    submitButton(options.submitText || "OK"),
+    makeButton(options.cancelText || dialogLabel("cancel"), DIALOG_BUTTON_CLASS),
+    submitButton(options.submitText || dialogLabel("ok")),
   );
   form.append(input, actions);
   return form;

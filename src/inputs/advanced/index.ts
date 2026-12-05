@@ -46,6 +46,7 @@ import radioManager, {
   defineRadioGroupElement,
 } from "./radio/index.client.js";
 import { bindColorPickers } from "./color_picker/runtime.js";
+import { bindDateFields } from "./date_field/runtime.js";
 import searchManager from "./search.js";
 import {
   bindBackendStatusInput,
@@ -58,6 +59,7 @@ import {
 } from "./status/index.client.js";
 import { bindOwnedTabs, bindTabs, bindTabsHost, createTabs } from "./tabs/manager.js";
 import { bootTabsClient } from "./tabs/client.js";
+import { bindPickers, pickerValue } from "./picker/client.js";
 import { frontendDataSelector } from "#5vbaqj4pirp3";
 
 const CHECKBOX_HOST_SELECTOR = frontendDataSelector("checkbox-option");
@@ -118,6 +120,7 @@ function bindAdvancedTabRoots(root?: BindRoot | null) {
   bootTabsClient();
   const roots = queryAll<HTMLElement>(scope, TABS_ROOT_SELECTOR);
   roots.forEach((tabsRoot) => bindTabs(tabsRoot));
+  bindPickers(scope);
   return roots;
 }
 
@@ -126,6 +129,7 @@ function bindAdvancedInputControllers(root?: BindRoot | null) {
   if (!scope) return;
   bindAdvancedCheckboxes(scope);
   bindColorPickers(scope);
+  bindDateFields(scope);
   bindAdvancedDisclosures(scope);
   bindAdvancedDropdowns(scope);
   bindAdvancedRadios(scope);
@@ -136,6 +140,7 @@ function bindAdvancedInputControllers(root?: BindRoot | null) {
 
 export {
   bindColorPickers,
+  bindDateFields,
   bindAdvancedCheckboxes,
   bindAdvancedDisclosures,
   bindAdvancedDropdowns,
@@ -149,6 +154,7 @@ export {
   bindDisclosureHost,
   bindDropdownElement,
   bindOwnedTabs,
+  bindPickers,
   bindRadioGroup,
   bindRadioGroups,
   bindStaticDropdown,
@@ -190,4 +196,5 @@ export {
   setDropdownOptions,
   updateDropdownRootConfig,
   updateEmptyState,
+  pickerValue,
 };

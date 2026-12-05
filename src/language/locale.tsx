@@ -137,7 +137,7 @@ function localeTrigger(triggerId: string, popoverId: string, props: LocaleSwitch
       variant: props.variant,
       ...frontendDataAttrs({
           "locale-trigger-compact": compact ? "true" : undefined,
-          "popover-indicator": compact ? "false" : undefined,
+          "popover-indicator": compact ? "false" : "true",
           "popover-trigger": "",
       }),
   });

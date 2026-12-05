@@ -46,24 +46,12 @@ function setActionBusy(ui: ActionRequestUi | undefined, busy: boolean) {
   if (ui?.busyScope) stepsController.setActionsBusy(ui.busyScope, busy);
 }
 
-function beginSteps(ui: ActionRequestUi | undefined) {
-  if (ui?.steps) stepsController.begin(ui.steps);
-}
-
-function reflectSteps(ui: ActionRequestUi | undefined, message: unknown) {
-  if (!ui?.steps) return;
-  stepsController.open(ui.steps);
-  stepsController.setCopyMessage(ui.steps, message);
-}
-
 function handleActionJsonResponse(
   json: ActionJson,
   ui: ActionRequestUi,
   adapters?: ActionAdapters,
 ) {
-  const result = handleResponseAction(json, ui, adapters);
-  reflectSteps(ui, result.meta.message);
-  return result;
+  return handleResponseAction(json, ui, adapters);
 }
 
 async function handleJson(
@@ -75,7 +63,6 @@ async function handleJson(
   const progressApi = adapters.progress || defaultProgress;
   const localUi = mergedUi(options, ui);
   setActionBusy(localUi, true);
-  beginSteps(localUi);
   progressApi.begin();
   try {
     const { json } = await requestJson(url, normalizeJsonRequestOptions(options));
@@ -117,7 +104,6 @@ function handleXhrJson(
   const progressApi = adapters.progress || defaultProgress;
   const ui = mergedUi(options);
   setActionBusy(ui, true);
-  beginSteps(ui);
   progressApi.begin();
   return new Promise<ActionJson>((resolve) => {
       try {

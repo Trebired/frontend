@@ -117,6 +117,7 @@ type ProductShellBottomBarProps = HTMLAttributes<HTMLElement>& {
 };
 
 type ProductShellNav = {
+  container?: string;
   items: readonly DynamicSidebarItem[];
   label?: string;
   mobile?: { account?: ReactNode; header?: ReactNode };
@@ -166,6 +167,7 @@ type ProductShellSidebarFooterProps = HTMLAttributes<HTMLDivElement>& {
 type ProductShellSidebarControlsProps =
 Omit<HTMLAttributes<HTMLDivElement>, "about">& {
   about?: ReactNode;
+  container?: string;
   language?: ReactNode;
   minimize?: ReactNode;
   theme?: ReactNode;

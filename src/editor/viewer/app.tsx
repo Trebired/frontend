@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 
 import {
   Text,
-  card,
+  container,
   primitiveInlineRowClassName,
   primitiveStackClassName,
 } from "#hzrmwbvgt2ax";
@@ -57,6 +57,7 @@ function EditorViewerApp(props: any) {
     >
     <ViewerSidebar
     allowUrlPathSyncRef={allowUrlPathSyncRef}
+    container={props.container}
     focusedPath={pathState.focusedPath}
     isFullscreen={fullscreenState.isFullscreen}
     setFocusedPath={pathState.setFocusedPath}
@@ -66,6 +67,7 @@ function EditorViewerApp(props: any) {
     labels={viewerLabels(props.labels)}
     />
     <ViewerContent
+    container={props.container}
     contentMinHeight={layout.contentMinHeight}
     fileState={fileState}
     imagePreviewUrl={layout.imagePreviewUrl}
@@ -115,6 +117,7 @@ function useEditorViewerLayout(props: any, fileState: any, fullscreenState: any)
 function ViewerSidebar(props: any) {
   return (
     <EditorSidebar
+    container={props.container}
     description={props.labels.fileTreeDescription}
     title={props.labels.fileTree}
     style={{
@@ -180,6 +183,7 @@ function ViewerContent(props: any) {
     <EditorContent
     body={<ViewerContentBody {...props} />}
     className={primitiveStackClassName({ gap: "sm", grow: true })}
+    container={props.container}
     description={viewerContentDescription(props.fileState, props.labels)}
     surfaceStyle={{ flex: "1 1 auto", minHeight: props.contentMinHeight }}
     title={props.fileState.path || props.labels.readonlyFileViewer}
@@ -192,6 +196,7 @@ function ViewerContentBody(props: any) {
   if (fileState.loading) {
     return (
       <EmptyEditorMessage
+      container={props.container}
       copy={props.labels.fetchingLatestFileContents}
       minHeight={contentMinHeight}
       title={props.labels.loadingFile}
@@ -213,7 +218,8 @@ function ViewerContentBody(props: any) {
 }
 
 function viewerContentError(props: any, contentMinHeight: number) {
-  return card({
+  return container({
+      name: props.container,
       style: { minHeight: contentMinHeight },
       className: frontendClassName("height-max"),
       gap: "sm",

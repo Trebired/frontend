@@ -1,9 +1,12 @@
 import { defineMessages } from "#aq4qe9opqpbm";
 
 export default defineMessages({
+    instanceFilter: "Instance",
+    searchLabel: "Search",
     title: "Logs",
     productFallback: "Product",
     all: "all",
+    allInstances: "All instances",
     searchLogs: "Search logs...",
     searchLogsAction: "Search logs",
     exportLogs: "Export logs",

@@ -171,3 +171,34 @@
     transform: translateX(340%);
   }
 }
+
+#{ns.class("badge")} {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(#{ns.css-var("ui-badge-size")}, 16px);
+  height: var(#{ns.css-var("ui-badge-size")}, 16px);
+  padding: 0 var(#{ns.css-var("ui-badge-px")}, 4px);
+  border-radius: var(#{ns.css-var("ui-badge-radius")}, 999px);
+  background: var(#{ns.css-var("ui-badge-bg")}, currentColor);
+  color: var(#{ns.css-var("ui-badge-color")}, var(#{ns.css-var("page")}, #fff));
+  box-shadow: var(#{ns.css-var("ui-badge-ring")}, none);
+  font-size: var(#{ns.css-var("ui-badge-font-size")}, 10px);
+  font-weight: var(#{ns.css-var("ui-badge-font-weight")}, 700);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#{ns.class("btn")}:has(> #{ns.class("badge")}) {
+  position: relative;
+  overflow: visible;
+}
+
+#{ns.class("btn")} > #{ns.class("badge")} {
+  position: absolute;
+  top: calc(var(#{ns.css-var("ui-badge-offset")}, 6px) * -1);
+  right: calc(var(#{ns.css-var("ui-badge-offset")}, 6px) * -1);
+}

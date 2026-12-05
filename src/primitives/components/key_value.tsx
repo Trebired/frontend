@@ -4,8 +4,7 @@ import { joinClassNames, toText } from "./shared.js";
 import { separator } from "./controls.js";
 import { frontendClassName, frontendClassNames, frontendDataAttr, frontendDataAttrs } from "#5vbaqj4pirp3";
 import {
-  primitiveCardAttrs,
-  primitiveCardClassName,
+  primitiveContainerClassName,
   primitiveGridClassName,
   primitiveInlineRowClassName,
   primitiveStackClassName,
@@ -157,10 +156,10 @@ function keyValueModel(props: key_value_props) {
   const layout: "column" | "inline" =
   props.layout === "inline" ? "inline" : "column";
   const separated = props.separated === true || groups.length > 0;
-  const wrapInCard = props.card === true || (props.card !== false && separated);
+  const container = toText(props.container);
   const className = toText(props.className);
   const rowsClassName = toText(props.rowsClassName);
-  const isInlineList = layout === "inline" && !wrapInCard;
+  const isInlineList = layout === "inline" && !container;
   return {
     bodyClassName: isInlineList
     ? primitiveInlineRowClassName({
@@ -176,11 +175,10 @@ function keyValueModel(props: key_value_props) {
     rowClassName: toText(props.rowClassName),
     rows,
     separated,
-    wrapperAttrs: !isInlineList && wrapInCard ? primitiveCardAttrs() : {},
     wrapperClassName: isInlineList
     ? primitiveTextClassName({ className: joinClassNames("card-segments", className), size: "sm" })
-    : wrapInCard
-    ? primitiveCardClassName({ gap: "xs" })
+    : container
+    ? primitiveContainerClassName({ gap: "xs", name: container })
     : primitiveStackClassName({ className, gap: "xs" }),
   };
 }
@@ -191,7 +189,7 @@ function key_value(props: key_value_props) {
     return (
       <div className={primitiveGridClassName({ gap: "sm" })}>
       {model.groups.map((group, index) => (
-            <div className={model.wrapperClassName} {...model.wrapperAttrs} key={`${String(group.title || "group")}_${index}`}>
+            <div className={model.wrapperClassName} key={`${String(group.title || "group")}_${index}`}>
             {group.title ? <div className={frontendClassNames("label", "lh-xs")}>{String(group.title)}</div> : null}
             {model.separated ? separator({}) : null}
             <div className={model.bodyClassName}>
@@ -206,7 +204,7 @@ function key_value(props: key_value_props) {
     );
   }
   return (
-    <div className={model.wrapperClassName} {...model.wrapperAttrs}>
+    <div className={model.wrapperClassName}>
     {model.separated ? separator({}) : null}
     <div className={model.bodyClassName}>
     {key_value_rows(model.rows, {

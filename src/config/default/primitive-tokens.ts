@@ -57,6 +57,7 @@ const DEFAULT_PRIMITIVE_COMPONENTS_CONFIG = Object.freeze({
           yellow: { states: { hover: {} } },
         },
     }),
+    badge: Object.freeze({}),
     choice: Object.freeze({
         checked: Object.freeze({}),
         control: Object.freeze({}),
@@ -126,14 +127,11 @@ const DEFAULT_PRIMITIVE_COMPONENTS_CONFIG = Object.freeze({
         content: { gap: "0.5rem" },
         cropper: {
           actions: { gap: "0.5rem" },
-          description: { color: `var(${frontendCssVar("text-muted")}, #000)` },
-          header: { gap: "0.25rem" },
           modal: {
             maxHeight: "min(90vh, 57.5rem)",
             width: "min(60rem, calc(100vw - 2.5rem))",
           },
           stage: {
-            background: `var(${frontendCssVar("surface-muted")}, #fff)`,
             border: `var(${frontendCssVar("border-width")}, 1px) solid var(${frontendCssVar("border")}, #000)`,
             faceColor: "rgb(255 255 255 / 14%)",
             guideWidth: "1px",

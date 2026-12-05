@@ -30,6 +30,7 @@ export {
 } from "./react.js";
 export type { CmsItemView, CmsProviderProps } from "./react.js";
 export { CMS_CONFIG_ATTR, cmsDocumentAttrs, normalizeCmsRuntime } from "./runtime.js";
+export { CMS_DEFAULT_SITE } from "./site.js";
 export type { CmsRuntimeConfig } from "./runtime.js";
 export { cmsCollection, cmsField, defineContent, FIELD_KINDS, localizedLabel, RICH_MARKS } from "./schema.js";
 export type {

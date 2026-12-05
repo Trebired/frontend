@@ -25,8 +25,10 @@ type LocaleSwitcherProps = {
 type SourceLanguageBucket = "everything" | "repository" | "supporting";
 
 type SourceLanguageCardProps = {
+  container?: string;
   details?: any;
   item?: any;
+  itemContainer?: string;
   lang?: string;
   language?: any;
   locale?: string;
@@ -35,6 +37,7 @@ type SourceLanguageCardProps = {
 };
 
 type SourceLanguageModalProps = {
+  container?: string;
   details?: any;
   lang?: string;
   language?: any;
@@ -44,6 +47,8 @@ type SourceLanguageModalProps = {
 };
 
 type SourceLanguageTabsContentProps = {
+  container?: string;
+  itemContainer?: string;
   lang?: string;
   locale?: string;
   repository?: any;
@@ -51,6 +56,8 @@ type SourceLanguageTabsContentProps = {
 };
 
 type SourceLanguageVisualizerProps = {
+  container?: string;
+  itemContainer?: string;
   lang?: string;
   locale?: string;
   repository?: any;

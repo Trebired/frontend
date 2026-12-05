@@ -61,7 +61,7 @@ function runSoftRedirect(event: Event, trigger: HTMLElement) {
 }
 
 function bindSoftRedirectLink(trigger: HTMLElement | null) {
-  if (!(trigger instanceof HTMLElement) || boundTriggers.has(trigger)) {
+  if (!(trigger instanceof HTMLElement) || trigger instanceof HTMLFormElement || boundTriggers.has(trigger)) {
     return false;
   }
   boundTriggers.add(trigger);

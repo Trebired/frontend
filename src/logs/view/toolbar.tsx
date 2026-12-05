@@ -6,8 +6,7 @@ import dropdown from "#79y0zfcyhzga";
 import {
   button,
   primitiveButtonClassName,
-  primitiveCardAttrs,
-  primitiveCardClassName,
+  primitiveContainerClassName,
   primitiveGapClass,
 } from "#hzrmwbvgt2ax";
 import {
@@ -23,6 +22,7 @@ function groupDropdown(model: any) {
       id: model.ids.groupDropdown,
       inputId: model.ids.groupInput,
       inputProps: { [frontendDataAttr("log-filter-input")]: "group" },
+      label: model.t("group"),
       listId: model.ids.groupList,
       name: model.ids.groupInputName,
       options: [{ value: "all", label: model.t("all") }],
@@ -38,6 +38,7 @@ function levelDropdown(model: any) {
       id: model.ids.levelDropdown,
       inputId: model.ids.levelInput,
       inputProps: { [frontendDataAttr("log-filter-input")]: "level" },
+      label: model.t("level"),
       listId: model.ids.levelList,
       name: model.ids.levelInputName,
       options: [{ value: "all", label: model.t("all") }],
@@ -45,6 +46,27 @@ function levelDropdown(model: any) {
       rootProps: { [frontendDataAttr("log-filter-dropdown")]: "level" },
       value: "all",
   });
+}
+
+function originInstanceDropdown(model: any) {
+  return (
+    <div
+    className={frontendClassName("logs-toolbar-filter")} hidden id={model.ids.originInstanceFilter} {...frontendDataAttrs({ "logs-raw-hide": "" })}>
+    {dropdown({
+          className: frontendClassName("width-md"),
+          id: model.ids.originInstanceDropdown,
+          inputId: model.ids.originInstanceInput,
+          inputProps: { [frontendDataAttr("log-filter-input")]: "instance" },
+          label: model.t("instanceFilter"),
+          listId: model.ids.originInstanceList,
+          name: model.ids.originInstanceInputName,
+          options: [{ value: "all", label: model.t("allInstances") }],
+          placeholder: model.t("allInstances"),
+          rootProps: { [frontendDataAttr("log-filter-dropdown")]: "instance" },
+          value: "all",
+    })}
+    </div>
+  );
 }
 
 function platformToggle(model: any) {
@@ -58,15 +80,16 @@ function platformToggle(model: any) {
           input_attrs: {},
           optionClassName: [
             "logs-platform-toggle",
-            primitiveCardClassName({
+            primitiveContainerClassName({
                 className: frontendClassNames("cursor-pointer", "no-shrink"),
                 layout: "none",
+                name: model.container,
                 padding: "xs",
             }),
             primitiveGapClass("xs"),
           ].join(" "),
           title: model.t("productLogs", { product: model.productName }),
-          wrap_attrs: primitiveCardAttrs(),
+          wrap_attrs: {},
     })}
     </div>
   );
@@ -75,6 +98,7 @@ function platformToggle(model: any) {
 function searchField(model: any) {
   return (
     <div className={frontendClassName("logs-toolbar-search-field")} {...frontendDataAttrs({ "logs-raw-hide": "" })}>
+    <label className={frontendClassName("label")} htmlFor={model.ids.searchInput}>{model.t("searchLabel")}</label>
     <span className={frontendClassNames("logs-search-shell", "width-lg", "grow")}>
     <input
     id={model.ids.searchInput}
@@ -101,6 +125,7 @@ function primaryToolbarRow(model: any) {
     <div className={frontendClassName("logs-toolbar-filter")} {...frontendDataAttrs({ "logs-raw-hide": "" })}>
     {levelDropdown(model)}
     </div>
+    {originInstanceDropdown(model)}
     {platformToggle(model)}
     {searchField(model)}
     </div>

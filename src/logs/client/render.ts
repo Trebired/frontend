@@ -46,6 +46,7 @@ function syncRawModeUi(page: LogsPage) {
   const controls = [
     ui.groupSelect,
     ui.levelSelect,
+    ui.originInstanceSelect,
     ui.searchInput,
     ui.togglePlatform,
     ui.metadataButton,
@@ -55,7 +56,7 @@ function syncRawModeUi(page: LogsPage) {
   controls.forEach(function(control) {
       if (control && "disabled"in control)(control as any).disabled = rawMode;
   });
-  syncRawDropdowns([ui.groupSelect, ui.levelSelect], rawMode);
+  syncRawDropdowns([ui.groupSelect, ui.levelSelect, ui.originInstanceSelect], rawMode);
   syncRawButton(ui.rawModeButton, rawMode);
 }
 

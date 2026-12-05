@@ -1,5 +1,6 @@
 import { getEffectiveTheme } from "#zzt5zj380sl9";
 import { frontendClassName, frontendDataAttr } from "#5vbaqj4pirp3";
+import { CODE_TOKEN_PALETTE } from "./tokens.js";
 
 const THEME_DARK = frontendClassName("dark-transparent");
 const THEME_LIGHT = frontendClassName("light-transparent");
@@ -9,14 +10,18 @@ const DEFAULT_LOADER_SCRIPT_ID = "monaco-amd-loader";
 const DEFAULT_LOADER_SRC = "/monaco/vs/loader.js";
 const DEFAULT_VS_PATH = "/monaco/vs";
 
+function hex(color: string) {
+  return color.replace(/^#/u, "");
+}
+
 const DARK_TOKEN_RULES = [
   { token: "comment", foreground: "6A9955" },
-  { token: "string", foreground: "CE9178" },
-  { token: "string.key.json", foreground: "9CDCFE" },
-  { token: "number", foreground: "B5CEA8" },
+  { token: "string", foreground: hex(CODE_TOKEN_PALETTE.dark.string) },
+  { token: "string.key.json", foreground: hex(CODE_TOKEN_PALETTE.dark.key) },
+  { token: "number", foreground: hex(CODE_TOKEN_PALETTE.dark.number) },
   { token: "keyword", foreground: "C586C0" },
   { token: "operator", foreground: "D4D4D4" },
-  { token: "delimiter", foreground: "D4D4D4" },
+  { token: "delimiter", foreground: hex(CODE_TOKEN_PALETTE.dark.punctuation) },
   { token: "tag", foreground: "569CD6" },
   { token: "attribute.name", foreground: "9CDCFE" },
   { token: "attribute.value", foreground: "CE9178" },
@@ -29,12 +34,12 @@ const DARK_TOKEN_RULES = [
 
 const LIGHT_TOKEN_RULES = [
   { token: "comment", foreground: "008000" },
-  { token: "string", foreground: "A31515" },
-  { token: "string.key.json", foreground: "0451A5" },
-  { token: "number", foreground: "098658" },
+  { token: "string", foreground: hex(CODE_TOKEN_PALETTE.light.string) },
+  { token: "string.key.json", foreground: hex(CODE_TOKEN_PALETTE.light.key) },
+  { token: "number", foreground: hex(CODE_TOKEN_PALETTE.light.number) },
   { token: "keyword", foreground: "0000FF" },
   { token: "operator", foreground: "000000" },
-  { token: "delimiter", foreground: "000000" },
+  { token: "delimiter", foreground: hex(CODE_TOKEN_PALETTE.light.punctuation) },
   { token: "tag", foreground: "800000" },
   { token: "attribute.name", foreground: "FF0000" },
   { token: "attribute.value", foreground: "A31515" },

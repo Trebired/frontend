@@ -17,6 +17,11 @@ function normalizeBoolean(value: unknown, defaultValue: boolean, pathLabel: stri
   return value;
 }
 
+function requiredText(value: unknown, pathLabel: string): string {
+  if (typeof value !== "string" || !value.trim()) throw invalidConfig(`${pathLabel} must be a non-empty string`);
+  return value.trim();
+}
+
 function cssString(value: unknown): string {
   return JSON.stringify(String(value ?? ""));
 }
@@ -33,6 +38,7 @@ export {
   invalidConfig,
   isPlainObject,
   normalizeBoolean,
+  requiredText,
 };
 
 const TOKEN_MARK = "__tbfToken";

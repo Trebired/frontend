@@ -1,6 +1,7 @@
 import type { BindRoot } from "#er0dlx1gtbzh";
 import { bindRoot, queryAll } from "#er0dlx1gtbzh";
 import { activateLanguage } from "./language.js";
+import { tokenizeCode } from "./tokens.js";
 import {
   defineMonacoThemes,
   ensureMonaco,
@@ -66,6 +67,40 @@ function restoreBreakableSpaces(target: Element) {
   }
 }
 
+const TOKEN_THEME = "tokens";
+const DATA_CODE_TOKEN_ATTR = frontendDataAttr("code-token");
+
+function tokenNodes(source: string, languageId: string) {
+  const tokens = tokenizeCode(source, languageId) || [];
+  return tokens.map((token) => {
+      if (!token.type) return document.createTextNode(token.text);
+      const span = document.createElement("span");
+      span.setAttribute(DATA_CODE_TOKEN_ATTR, token.type);
+      span.textContent = token.text;
+      return span;
+  });
+}
+
+function renderTokenHost(host: Element) {
+  const target = codeRenderTarget(host);
+  if (!(target instanceof Element)) return false;
+  markSnippet(host, target);
+  const languageId = resolveLanguage(host);
+  const prev = codeState.get(host);
+  const serverRendered = !prev && host.getAttribute(DATA_CODE_RENDERED_ATTR) === "1";
+  const source = serverRendered ? normalizeCodeText(target.textContent) : readSource(host, target);
+  if (!serverRendered && !isRendered(host, prev, source, languageId, TOKEN_THEME)) {
+    target.replaceChildren(...tokenNodes(source, languageId));
+    host.setAttribute(DATA_CODE_RENDERED_ATTR, "1");
+  }
+  codeState.set(host, { languageId, source, themeName: TOKEN_THEME });
+  return true;
+}
+
+function tokenizable(host: Element) {
+  return Boolean(tokenizeCode("", resolveLanguage(host)));
+}
+
 async function renderCodeHost(host: Element, monacoRef: any, themeName: string) {
   const target = codeRenderTarget(host);
   if (!(target instanceof Element)) return false;
@@ -103,8 +138,7 @@ function isRendered(
   );
 }
 
-async function renderCodeWithin(root: BindRoot = document) {
-  const hosts = queryAll<Element>(root, CODE_SELECTOR);
+async function renderMonacoHosts(hosts: Element[]) {
   if (!hosts.length) return [];
   const monacoRef = await ensureMonaco();
   if (!monacoRef?.editor) return [];
@@ -112,12 +146,16 @@ async function renderCodeWithin(root: BindRoot = document) {
   defineMonacoThemes(monacoRef);
   monacoRef.editor.setTheme(themeName);
   const results = [];
-  for (const host of hosts) {
-    codeHosts.add(host);
-    results.push(await renderCodeHost(host, monacoRef, themeName));
-  }
+  for (const host of hosts) results.push(await renderCodeHost(host, monacoRef, themeName));
   monacoRef.editor.setTheme(getPreferredMonacoThemeName());
   return results;
+}
+
+async function renderCodeWithin(root: BindRoot = document) {
+  const hosts = queryAll<Element>(root, CODE_SELECTOR);
+  hosts.forEach((host) => codeHosts.add(host));
+  const tokenResults = hosts.filter(tokenizable).map(renderTokenHost);
+  return [...tokenResults, ...(await renderMonacoHosts(hosts.filter((host) => !tokenizable(host))))];
 }
 
 function bindCodeThemeRefresh() {

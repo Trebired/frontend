@@ -25,7 +25,7 @@
   }
 }
 
-#{ns.class("disclosure")}#{ns.data("container", "card")} {
+#{ns.modifier("disclosure", "boxed")} {
   padding: var(#{ns.css-var("ui-disclosure-root-padding")}, var(#{ns.css-var("gap-sm")}, 8px));
 }
 
@@ -57,6 +57,10 @@
 
 #{ns.class("disclosure")} > #{ns.class("btn")} {
   width: 100%;
+}
+
+#{ns.element-class("disclosure", "trigger-label")} {
+  min-width: 0;
 }
 
 #{ns.element-class("disclosure", "indicator")} {

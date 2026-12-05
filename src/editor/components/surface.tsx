@@ -2,7 +2,7 @@ import { Icon } from "#lbkpzw8nphru";
 import { IconRegistry } from "#khmnuu1q24w1";
 import { fileTreeIconSpecs } from "#m6ckog6p21a3";
 import { bar as progress_bar } from "#6hfutrhvm6x6";
-import { card } from "#6hfutrhvm6x6";
+import { container } from "#6hfutrhvm6x6";
 import {
   jsonScript,
   objectRecord as objectValue,
@@ -36,8 +36,9 @@ function editor_body(props: EditorBodyProps) {
 
 function editor_surface(props: EditorSurfaceProps) {
   const state = readSurfaceState(props);
-  const surface = card({
+  const surface = container({
       gap: "sm",
+      name: state.container,
       children: (
         <>
         {editorHeader(state)}
@@ -75,6 +76,7 @@ function readSurfaceState(props: EditorSurfaceProps) {
     EDITOR_FULLSCREEN_GROUP;
   return {
     actions: props.actions,
+    container: String(props.container || "").trim(),
     extendGroup,
     extendId,
     fullIdeUrl: String(props.fullIdeUrl || "").trim(),
@@ -112,10 +114,16 @@ function viewerState(props: EditorSurfaceProps, text: Required<EditorLabels>) {
     loadingTitle: String(props.viewerLoadingTitle || text.viewerLoadingTitle).trim(),
     rootDataAttr: String(props.viewerRootDataAttr || frontendDataAttr("editor-viewer-root")).trim(),
     rootId: String(props.viewerRootId || "").trim(),
-    state: objectValue(props.viewerState),
+    state: viewerStateWithContainer(props),
     stateDataAttr: String(props.viewerStateDataAttr || frontendDataAttr("editor-viewer-state")).trim(),
     stateId: String(props.viewerStateId || "").trim(),
   };
+}
+
+function viewerStateWithContainer(props: EditorSurfaceProps) {
+  const state = objectValue(props.viewerState);
+  const name = String(props.container || "").trim();
+  return name && !state.container ? { ...state, container: name } : state;
 }
 
 function editSurface(state: ReturnType<typeof readSurfaceState>) {
@@ -210,9 +218,10 @@ function viewerSurface(state: ReturnType<typeof readSurfaceState>) {
 }
 
 function viewerLoadingCard(state: ReturnType<typeof readSurfaceState>) {
-  return card({
+  return container({
       center: true,
       gap: "sm",
+      name: state.container,
       verticalCenter: true,
       style: { minHeight: 560 },
       children: (
@@ -225,13 +234,14 @@ function viewerLoadingCard(state: ReturnType<typeof readSurfaceState>) {
 }
 
 function editorHeader(state: ReturnType<typeof readSurfaceState>) {
-  return card({
+  return container({
       className: primitiveInlineRowClassName({
           className: frontendClassNames("width-full", "padding-sm"),
           gap: "sm",
           verticalCenter: true,
       }),
       layout: "none",
+      name: state.container,
       children: (
         <>
         <Title fit={false}>{state.title}</Title>

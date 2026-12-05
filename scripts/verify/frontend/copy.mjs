@@ -13,6 +13,16 @@ async function verifyCopyCardTitlesAndWrapping(context) {
   const codeLevel = renderToStaticMarkup(createElement(react.copy_code_card, { id: "lvl", label: "Key", titleAs: "h5", value: "x" }));
   assert.ok(codeLevel.includes("<h5>Key</h5>"), "copy_code_card passes its title level through");
   assert.match(codeLevel, /<code[^>]*class="tbf-pre-wrap tbf-text-break"/u, "wrapped code also breaks long tokens such as keys");
+  const json = renderToStaticMarkup(createElement(react.copy_code_card, {
+        id: "json_probe", label: "Row", language: "json", value: '{\n  "id": "a<b",\n  "n": -1.5e3,\n  "ok": null\n}',
+  }));
+  assert.ok(json.includes('data-tbf-code-rendered="1"'), "a JSON code block is coloured on the server");
+  assert.ok(json.includes('<span data-tbf-code-token="key">&quot;id&quot;</span>'), "object keys are their own token");
+  assert.ok(json.includes('<span data-tbf-code-token="string">&quot;a&lt;b&quot;</span>'), "string values stay escaped");
+  assert.ok(json.includes('<span data-tbf-code-token="number">-1.5e3</span>'), "numbers keep sign and exponent");
+  assert.ok(json.includes('<span data-tbf-code-token="literal">null</span>'), "true, false and null are literals");
+  const plain = renderToStaticMarkup(createElement(react.copy_code_card, { id: "plain_probe", label: "Cmd", value: "git push" }));
+  assert.ok(!plain.includes("code-token") && !plain.includes("code-rendered"), "a block without a known language stays plain text");
   const codeStyles = await fs.readFile(path.join(context.distDir, "code", "styles", "index.scss"), "utf8");
   assert.ok(codeStyles.includes('#{ns.data("code-content")}#{ns.class("pre-wrap")} {\n  min-width: 0;\n}'),
   "wrapped code may shrink below its longest line");

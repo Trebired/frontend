@@ -55,7 +55,6 @@ type ActionRequestUi = {
   on_ok?: (json: ActionJson) => unknown;
   on_xhr?: (xhr: XMLHttpRequest) => void;
   silent?: boolean;
-  steps?: unknown;
 };
 
 type SubmitActionFormOptions = {

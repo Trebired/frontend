@@ -1,9 +1,12 @@
 import { defineMessages } from "#aq4qe9opqpbm";
 
 export default defineMessages({
+    instanceFilter: "Instance",
+    searchLabel: "Hledat",
     title: "Logy",
     productFallback: "Produkt",
     all: "vše",
+    allInstances: "Všechny instance",
     searchLogs: "Hledat v logách...",
     searchLogsAction: "Hledat v logách",
     exportLogs: "Exportovat logy",

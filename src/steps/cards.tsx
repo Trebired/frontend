@@ -1,10 +1,8 @@
 import { StepsGroupSlotContext } from "./slot.js";
 import type { ReactNode } from "react";
 import { highlightAttrs } from "#8xdkni5exuif";
-import { frontendClassName, frontendDataAttrs } from "#5vbaqj4pirp3";
+import { frontendClassName, frontendContainerClassName, frontendDataAttrs } from "#5vbaqj4pirp3";
 import {
-  primitiveCardRowAttrs,
-  primitiveCardRowClassName,
   primitiveInlineRowClassName,
   primitiveStackClassName,
   primitiveTextClassName,
@@ -17,15 +15,15 @@ function linkAttrs(href: string, highlight: string) {
   return { ...frontendDataAttrs({ "step-href": href }), ...highlightAttrs(highlight), role: "link", tabIndex: 0 };
 }
 
-function SharedStepCard(props: { step: SharedStepCardInput }) {
+function SharedStepCard(props: { itemContainer?: string; step: SharedStepCardInput }) {
   const step = props.step;
   const tone = stepTone(String(step.level || ""));
   return (
     <div
-    className={primitiveCardRowClassName({
-          className: primitiveStackClassName({ className: frontendClassName("min-height-fit"), gap: "xs" }),
+    className={primitiveStackClassName({
+          className: [frontendContainerClassName(props.itemContainer), frontendClassName("min-height-fit")],
+          gap: "xs",
     })}
-    {...primitiveCardRowAttrs()}
     {...linkAttrs(String(step.href || ""), String(step.highlight || ""))}
     >
     <div className={primitiveInlineRowClassName({ gap: "xs" })} style={{ alignItems: "flex-start" }}>
@@ -56,16 +54,18 @@ function SharedStepCard(props: { step: SharedStepCardInput }) {
 
 type GroupHeaders = Record<string, ReactNode> | null | undefined;
 
-function stepCardNodes(steps: SharedStepCardInput[]) {
-  return steps.map((step, index) => <SharedStepCard key={`${step.key || "step"}-${index}`} step={step} />);
+function stepCardNodes(steps: SharedStepCardInput[], itemContainer?: string) {
+  return steps.map((step, index) => (
+      <SharedStepCard itemContainer={itemContainer} key={`${step.key || "step"}-${index}`} step={step} />
+  ));
 }
 
-function SharedStepGroupSection(props: { group: SharedStepGroup; header?: ReactNode }) {
+function SharedStepGroupSection(props: { group: SharedStepGroup; header?: ReactNode; itemContainer?: string }) {
   const group = props.group;
   if (props.header) {
     return (
       <section {...frontendDataAttrs({ "steps-group": group.key, "steps-group-card": "" })}>
-      <StepsGroupSlotContext.Provider value={{ count: group.steps.length, steps: stepCardNodes(group.steps) }}>
+      <StepsGroupSlotContext.Provider value={{ count: group.steps.length, steps: stepCardNodes(group.steps, props.itemContainer) }}>
       {props.header}
       </StepsGroupSlotContext.Provider>
       </section>
@@ -84,22 +84,27 @@ function SharedStepGroupSection(props: { group: SharedStepGroup; header?: ReactN
       ) : null}
     </div>
     <div className={primitiveStackClassName({ gap: "xs" })} {...frontendDataAttrs({ "steps-group-list": group.key })}>
-    {stepCardNodes(group.steps)}
+    {stepCardNodes(group.steps, props.itemContainer)}
     </div>
     </section>
   );
 }
 
-function SharedStepCards(props: { groupHeaders?: GroupHeaders; steps: unknown }) {
+function SharedStepCards(props: { groupHeaders?: GroupHeaders; itemContainer?: string; steps: unknown }) {
   const steps = normalizeSharedSteps(props.steps);
   const ungrouped = steps.filter((step) => !step.groupKey && !step.groupLabel);
   const groups = groupSharedSteps(steps.filter((step) => step.groupKey || step.groupLabel));
   const newestFirst = (groups.length ? ungrouped : steps).slice().reverse();
   return (
     <>
-    {newestFirst.map((step, index) => <SharedStepCard key={`${step.key || "step"}-${index}`} step={step} />)}
+    {stepCardNodes(newestFirst, props.itemContainer)}
     {groups.map((group) => (
-          <SharedStepGroupSection key={group.key} group={group} header={props.groupHeaders && props.groupHeaders[group.key]} />
+          <SharedStepGroupSection
+          group={group}
+          header={props.groupHeaders && props.groupHeaders[group.key]}
+          itemContainer={props.itemContainer}
+          key={group.key}
+          />
     ))}
     </>
   );

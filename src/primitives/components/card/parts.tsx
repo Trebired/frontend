@@ -7,7 +7,7 @@ import type {
   CardSegmentsProps,
   attr_map,
 } from "#xb7hv37sq5h5";
-import { card } from "#6hfutrhvm6x6";
+import { container } from "#6hfutrhvm6x6";
 import { card_body } from "./body.js";
 import { primitiveTextClassName } from "#0rl8rpgzssot";
 import { InlineRow, Stack, TitleDescription } from "#tlkyab3pczjn";
@@ -70,6 +70,7 @@ function card_item(props: CardItemProps) {
   return card_body({
       actionTrigger: props.actionTrigger,
       className: props.className,
+      container: props.container,
       dataAttrs: props.dataAttrs,
       extra: props.extraHtml ? <div dangerouslySetInnerHTML={{ __html: props.extraHtml }} /> : null,
       meta,
@@ -82,10 +83,11 @@ function card_item(props: CardItemProps) {
   });
 }
 
-function titleDescriptionCard(props: { description: ReactNode; title: ReactNode }) {
-  return card({
+function titleDescriptionCard(props: { container?: string; description: ReactNode; title: ReactNode }) {
+  return container({
       children: <TitleDescription className={frontendClassName("title-desc")} description={props.description} title={props.title} />,
       gap: "sm",
+      name: props.container,
   });
 }
 

@@ -2,7 +2,7 @@ import { frontendClassName, frontendClassNames, frontendDataAttr } from "#5vbaqj
 import { copy_button } from "#k632wzgl64a3";
 import tabs, { tab_panel } from "#92vilwel70ga";
 import {
-  card,
+  container,
   primitiveInlineRowClassName,
   primitiveStackClassName,
 } from "#hzrmwbvgt2ax";
@@ -51,6 +51,7 @@ function statsBreakdownPanel(
       children: (
         <>
         {stats_breakdown({
+              container: model.container,
               groupStatsId,
               labels: {
                 groups: model.t("groups"),
@@ -65,10 +66,11 @@ function statsBreakdownPanel(
 
 function logsStatsPanel(model: any) {
   if (!model.showStats) return null;
-  return card({
+  return container({
       id: model.ids.statsCard,
       [frontendDataAttr("logs-raw-hide")]: "",
       gap: "sm",
+      name: model.container,
       children: (
         <>
         {statsTabs(model)}

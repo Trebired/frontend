@@ -143,6 +143,7 @@ function source_language_card(props: SourceLanguageCardProps) {
   return (
     <>
     {card_body({
+          container: props.itemContainer,
           dataAttrs: sourceLanguageDataAttrs(model),
           icon: iconNode(model),
           title: model.languageName,
@@ -151,6 +152,7 @@ function source_language_card(props: SourceLanguageCardProps) {
           extra: shareBar(model),
     })}
     {source_language_modal({
+          container: props.container,
           details: model.details,
           lang: props.lang,
           locale: props.locale,

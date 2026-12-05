@@ -123,7 +123,6 @@ export type {
   FrontendLanguageConfig,
   FrontendContainer,
   FrontendContainerBlock,
-  FrontendContainerRole,
   FrontendContainerTone,
   FrontendContainersConfig,
   FrontendLinksConfig,
@@ -172,6 +171,8 @@ export type {
 } from "./favicon.js";
 export { documentSlug, parseTextDocument } from "./text-document.js";
 export { defineContainers } from "./containers.js";
+export { defineActions } from "./actions.js";
+export type { FrontendActionConfig, FrontendActionsConfig, FrontendActionTone } from "./types/actions.js";
 export *from "./sources/index.js";
 export type {
   TextDocument,

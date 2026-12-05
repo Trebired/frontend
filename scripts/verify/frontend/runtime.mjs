@@ -11,6 +11,11 @@ async function verifyNamespace(context) {
   assert.equal(root.frontendCssVar("primitives-button-root-color"), "--tbf-ui-btn-root-color");
   assert.equal(root.frontendDataAttr("popover"), "data-tbf-popover");
   assert.equal(root.frontendDataSelector("popover"), "[data-tbf-popover]");
+  for (const kind of ["start", "stop", "restart"]) {
+    assert.equal(root.runtimeActionAllowed({ kind, status: "unknown" }), false, `${kind} is off while the state is unknown`);
+    assert.equal(root.runtimeActionAllowed({ kind, status: "unknown", stopMode: "force" }), false, `forced ${kind} is off while unknown`);
+  }
+  assert.equal(root.runtimeActionAllowed({ kind: "start", status: "stopped" }), true, "start stays on when stopped");
   const base = await fs.readFile(path.join(context.rootDir, "dist", "styles", "utils", "base.scss"), "utf8");
   assert.ok(base.includes('var(#{ns.css-var("interaction-active-filter")}, none)'));
 }

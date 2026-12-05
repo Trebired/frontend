@@ -6,7 +6,7 @@ import {
   InlineRow,
   Stack,
   Text,
-  card,
+  container,
   primitiveStackClassName,
 } from "#hzrmwbvgt2ax";
 import { Title } from "#7ly3b59upz0n";
@@ -30,9 +30,10 @@ function summaryRow(label: string, id: string) {
 }
 
 function detailSummary(model: any) {
-  return card({
+  return container({
       className: "log-detail-summary",
       gap: "xs",
+      name: model.container,
       children: (
         <>
         {summaryRow(model.t("timestamp"), model.ids.detailTimestamp)}
@@ -67,9 +68,11 @@ function textDetailSection(
   id: string,
   title: string,
   tooltip: string,
+  name: string,
 ) {
-  return card({
+  return container({
       gap: "xs",
+      name,
       children: (
         <>
         <InlineRow gap="sm">
@@ -88,10 +91,12 @@ function codeDetailSection(
   title: string,
   tooltip: string,
   attrs: any,
+  name: string,
 ) {
-  return card({
+  return container({
       id: attrs.wrapId,
       gap: "xs",
+      name,
       children: (
         <>
         <InlineRow gap="sm">
@@ -100,6 +105,7 @@ function codeDetailSection(
         </InlineRow>
         {code_block({
               codeProps: attrs.codeProps,
+              container: name,
               id,
               language: "json",
         })}
@@ -119,6 +125,7 @@ function logDetailModal(model: any) {
         model.ids.detailMessage,
         model.t("copyMessage"),
         model.t("copyMessage"),
+        model.container,
     )}
     {codeDetailSection(
         model.t("metadata"),
@@ -129,6 +136,7 @@ function logDetailModal(model: any) {
           codeProps: { [frontendDataAttr("log-detail-meta")]: "" },
           wrapId: model.ids.detailMetaWrap,
         },
+        model.container,
     )}
     {codeDetailSection(
         model.t("raw"),
@@ -138,6 +146,7 @@ function logDetailModal(model: any) {
         {
           codeProps: { [frontendDataAttr("log-detail-raw")]: "" },
         },
+        model.container,
     )}
     </ModalContent>
     </ModalRoot>

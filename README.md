@@ -375,8 +375,10 @@ That is the whole mechanism for telling the two apart, and it is deliberate: a c
 
 ### Tabs
 
-`Tabs` with `TabList`, `TabButton` and `TabPanel` is the plain tab set; `tabs()` with `tab_panel()` adds routed families, nested tabs and hoisted headers. Both render the same tab list and buttons, so one `components.primitives.tabs` block styles both: `list.gap`, `root` (`height`, `paddingInline`, `border`, `radius`, `color`, `background`, `fontFamily`, `fontSize`, `fontWeight`), `states.hover` and `states.active` (`background`, `border`, `color`), and `responsive.mobile` (`height`, `fontSize`). Switching tabs animates the incoming pane in both: `motion.duration`, `motion.easing` and `motion.offset` set it, and readers who reduce motion see no animation.
+`Tabs` with `TabList`, `TabButton` and `TabPanel` is the plain tab set; `tabs()` with `tab_panel()` adds routed families and nested tabs: put a `tabs()` directly inside a `tab_panel()`, or first inside one wrapper there, and the outer bar shows an arrow under its selected tab while that panel is open. It is plain server markup and CSS (`:has()` and anchor positioning), so it is right on the first paint, with no option to set and no script. Both render the same tab list and buttons, so one `components.primitives.tabs` block styles both: `list.gap`, `root` (`height`, `paddingInline`, `border`, `radius`, `color`, `background`, `fontFamily`, `fontSize`, `fontWeight`), `states.hover` and `states.active` (`background`, `border`, `color`), and `responsive.mobile` (`height`, `fontSize`). Switching tabs animates the incoming pane in both: `motion.duration`, `motion.easing` and `motion.offset` set it, and readers who reduce motion see no animation.
 
+
+`picker()` with `picker_panel()` is a choice between options shown as cards (icon, title and description, the same cards as `select`), where each card shows its own panel underneath: `picker({ familyKey, items: [{ route, panelId, title, description, iconSpec, disabled }] })` and one `picker_panel({ familyKey, route, id: panelId, defaultActive, children })` per card. It runs on the tabs engine, so the choice lives in the URL as `?tab-<familyKey>=<route>` like any tab family: a link or a reload opens the same card, and the server renders it already chosen. Click, Enter or Space chooses a card and the arrow keys move between cards; a disabled card cannot be chosen. `pickerValue(element)` reads the chosen route on the client, and a picker sends the same `tabs:change` event as tabs.
 ### Motion
 
 Every animation the package runs reads its timing from the component config, so a config owns all motion: `primitives.tabs.motion`, `primitives.dropdown.motion`, `primitives.toggle.motion`, `primitives.loader.motion`, `primitives.progress.motion`, `primitives.steps.motion`, `primitives.wizard.motion`, `surfaces.hairline.motion`, `surfaces.visibility`, `shell.header.burger`, `shell.header.tone`, `media.carousel.motion`, `media.embedFrame.motion`, `media.expandableImage.motion`, `media.lightbox.motion`, and the existing `overlays.modal.motion`, `overlays.tooltip.motion`, `primitives.textLink.motion` and `shell.outline` marker and dock timings. Animations that run from script read the same tokens from the computed style, so a stylesheet and a script cannot disagree.
@@ -387,7 +389,7 @@ A popover trigger draws no arrow by default. `components.overlays.popover.trigge
 
 ### Disclosure
 
-`disclosure()` and `DisclosureButton` read `components.primitives.disclosure`: `root.padding` (a disclosure drawn as a card), `trigger` (`color`, `fontSize`, `fontWeight`), `indicator` (`size`, `color`, `offset`) and `panel.gap`, the space between the trigger and the opened content. Without it they keep their current look.
+`disclosure()` and `DisclosureButton` read `components.primitives.disclosure`: `root.padding` (a disclosure given a `container`), `trigger` (`color`, `fontSize`, `fontWeight`), `indicator` (`size`, `color`, `offset`) and `panel.gap`, the space between the trigger and the opened content. Without it they keep their current look.
 
 ### Dividers
 
@@ -453,11 +455,25 @@ This package listens; it hosts no socket. Channels belong to the application's s
 - Each log line with an entry `id` carries the element id `logLineElementId(id)`, so a link points at one log line through the element highlight: `softRedirect(logsPageUrl, { highlight: logLineElementId(id) })`.
 - `renderSharedSteps` takes an `href` on a step, and optionally a `highlight` element id. That step's row becomes a link (`role="link"`, Enter or click) that opens the address with a soft redirect and highlights that element there.
 - A steps panel's progress bar shows how far the action got and its stage, without a percentage: `bar({ showLabel: false })` leaves the percentage out, and the steps panels always draw their bar that way.
-- A steps panel keeps its latest steps. Give `shared_steps_panel` or `runtime_action_progress` a `save: { channel, key }` and the steps controller sends the panel's steps, copy, title and progress as a `steps:save` event on that channel each time they change, through the reliable `send` of `@trebired/sockets`. Pass the stored value back as `record` and the panel renders those steps on the server, opened, with the same markup the controller draws, and the controller continues from them. The application stores one record per key and checks on the server that the viewer may write that key. `markStepsChanged(panel)` sends a save after code changes the copy or progress bar outside the controller.
+- A steps panel only displays steps; the application owns them. Pass the latest run as `record` and the panel renders those steps on the server, collapsed, with the same markup the controller draws. `renderStepsPanel(panel, steps)` redraws the list, the title and the copy line, which shows the last step's message, and `progress(panel, percent)` sets the bar. `readStepsPanelRecord(panel)` returns the record the panel was rendered with, so a client can continue from it.
+- A step with `final: true` ends its run. The panel is titled "Last steps" while its last step is final and "Steps" otherwise, so send `final: true` on the step that closes a run.
 - A group of steps can be the application's own card: `groupHeaders: { [groupKey]: node }` on either panel renders that card for its group, both on the server and when the controller redraws, and the group's steps go wherever that markup places `steps_group_slot()`, with `steps_group_count()` showing how many there are. A process page passes a card holding its publication card and a `Steps` disclosure, the disclosure labelled with the count and holding the slot. Markup without a slot gets its steps right after it. A disclosure inside the group keeps its open state when the controller redraws the steps.
 - The dynamic sidebar subscribes to the rooms its source names. A plain room is resolved to the channel that owns its kind through `channelOf` from `@trebired/sockets/server`; `sidebarRoom(channel, room)` names the channel explicitly. It refreshes its counts through the `sidebar:sync` event on the channel passed to `createSidebarSource({ channel })`. Register `createSidebarSyncHandler()` from `@trebired/frontend/server` as that event on the channel.
 
 Every listener ignores the `snapshot` event a room sends on subscribe, because the page already rendered that state. A listener passed as `subscribe` (`(channel, room, onChange) => cleanup`) replaces the default subscription.
+
+### Runtime Buttons
+
+`start_button`, `restart_button`, `stop_button` and `force_stop_button` take a `runtime` state and decide on their own whether they can be pressed:
+
+```tsx
+start_button({ runtime: { status: process.status }, type: "submit" });
+stop_button({ runtime: { status: processes.map((item) => item.status), locked: archived } });
+```
+
+`status` is one runtime status (`queued`, `starting`, `running`, `stopping`, `stopped`, `failed`) or a list of them; with a list, the button is on when its action fits at least one. Start fits a stopped or failed runtime, Restart and Stop a running one, Stop also a queued or starting one, and Force stop also a stopping one. `locked` turns the button off for good, for blockers such as an archived record, and `waiting` turns it off until the next update, for a page that is reconnecting. `pendingAction` is the action already in flight: while one runs, only Stop stays on, and while a stop runs, only Force stop.
+
+The same rule is `runtimeActionAllowed({ kind, status, stopMode, pendingAction })` from the root entry. In the browser, `applyRuntimeActionStates(buttons, { status, pendingAction, waiting, busy })` applies a new status to buttons rendered with `runtime`; it skips locked buttons and keeps `busy`, the button whose action is running, off. `runtimeButtonsIn(root)` lists those buttons inside an element.
 
 ### Element Highlight
 
@@ -494,6 +510,12 @@ When the history is longer than the window, a toolbar above the strip offers lon
 <DatePicker label="Day" lang={lang} max={lastDay} min={firstDay} onChange={setDay} value={day} />
 ```
 
+`date_field` from `@trebired/frontend/react` is the form version: it needs no React state and works on a server-rendered page. It renders a hidden input named `name` with a local `YYYY-MM-DD` value (empty when no day is set), a trigger that shows the day or the `placeholder`, and a calendar panel that `bindFrontendRuntime` fills in. `min` and `max` disable days outside the range, and the panel has Clear and Today buttons. Each pick fires `change` on the hidden input. Without a visible `label`, `aria-label` names the field for screen readers next to the shown day; `disabled` turns off the trigger and keeps the value out of the form.
+
+```tsx
+{date_field({ label: "From", lang, name: "date_from", value: filters.dateFrom })}
+```
+
 `color_picker` (also `ColorPicker`) picks a colour without the browser's native colour input. It is server markup that `bindFrontendRuntime` binds, so it works in a plain form: the value travels in a hidden input named `name`, as a lowercase `#rrggbb` or empty. The trigger shows the swatch and its value; its panel lists `swatches` (24 calm colours from `COLOR_SWATCHES` by default) and takes a typed hex colour. Unless `automatic={false}`, the first option is "Automatic", which leaves the value empty so the application picks one. Every change fires `change` on the hidden input, so a submit-on-change form reacts.
 
 `distinctColor(used)` picks that colour: the swatch furthest, in OKLab, from every colour already in use. `normalizeHexColor` and `colorDistance` come with it from the root entry, so a server can pick the colour itself.
@@ -511,7 +533,6 @@ Turn it on in `.trebired/frontend/config.ts`. It is off by default, and with it 
 ```ts
 cms: {
   enabled: true,
-  contentDir: "content",
   editorOrigins: ["https://editor.example"],
 },
 ```
@@ -546,9 +567,9 @@ Wrap the page in `CmsProvider` with the schema, the content document and the loc
 </CmsProvider>
 ```
 
-Published content is a file in the app's repository: `<contentDir>/content.json` holds every value per locale, and `<contentDir>/media/` holds the images. `serializeCmsDocument` writes it in one key order, so a change is a small diff. `readCmsDocument` and `copyCmsMedia` from `@trebired/frontend/server` read the file and copy the images into the build, and `writeCmsManifest` writes the content model to `.well-known/<prefix>-cms/schema.json` in the build output, where an editor reads it.
+Published content lives in the app's database, not in its repository. Three tables, named with the package prefix (`<prefix>_cms_content`, `<prefix>_cms_versions` and `<prefix>_cms_media`), hold the current document per site, every published version and the images. Content is never stored in the repository. `site` is the key the site and the editor share, `cms.site` in the config, which defaults to `content` (`CMS_DEFAULT_SITE`); one database can hold several sites under different keys. The editor writes them with `publishCmsContent(query, { site, document, media, message, publishedBy })`, where `query(text, params)` runs one statement and returns rows, and reads them back with `readCmsContent`, `listCmsVersions` and `readCmsVersion`. A site's build calls `readCmsDocument()` and `copyCmsMedia({}, outDir, publicDir)` from `@trebired/frontend/server`, passing `{ site }` only when it set its own `cms.site`; both connect to `DATABASE_URL` through Bun's SQL client and return empty content when it is not set. `writeCmsManifest` writes the content model to `.well-known/<prefix>-cms/schema.json` in the build output, where an editor reads it.
 
-Edit mode loads only inside a frame whose parent is one of `editorOrigins` and that opened the page with the edit parameter and a nonce. It outlines editable fields and collections, edits plain text in place within its limits, reports every other selection to the parent, and shows the draft content the parent sends without a rebuild. The site never writes content itself; the editor publishes by committing the content file.
+Edit mode loads only inside a frame whose parent is one of `editorOrigins` and that opened the page with the edit parameter and a nonce. It outlines editable fields and collections, edits plain text in place within its limits, reports every other selection to the parent, and shows the draft content the parent sends without a rebuild. The site never writes content itself; the editor publishes into the database and rebuilds the site.
 
 ## Configuration
 
@@ -692,31 +713,41 @@ A container name is kebab-case and may not start with `tbf-` or `tbfm-`, both of
 
 Use it for every box an application would otherwise wrap in a component of its own: a card, a band, a panel, a cell, a row. The package ships no such components, so there is nothing to import and nothing to keep in step.
 
-#### Roles
+#### Containers on package components
 
-The package draws no box of its own either. Where one of its components renders a box, it marks the element with a role and leaves the look to the container that claims it:
+The package draws no box of its own and gives no box a look. `container({ name, variant, … })` is the one box element: it renders the class of the container the application named, `tbfm-<name>`, and `tbfm-<name>--<variant>` with a `variant`. It takes the same layout options as a stack (`gap`, `padding`, `center`, `grow`, `scroll`, …), plus `as`, `href` and `softRedirect`.
 
-| Role | Rendered by |
-| --- | --- |
-| `card` | `card`, `copy_card`, `key_value` with `card`, `bar` with `card`, disclosures, search controls, wizard steps, graph panels, the canvas panel header, the log toolbar toggle |
-| `card-row` | `card_body`, `card_item`, select cards, step rows, `RecentPages` |
-| `log-line` | every line of the log viewer, which keeps its own `padding-xs2` and `min-height-fit` |
+```tsx
+container({ name: "card-01", gap: "sm", children: <Title>Details</Title> });
+```
 
-A container claims roles with `roles`:
+Every package component that renders a box takes its container from the caller, by name. There is no default and no mapping: a component given no container renders its boxes unstyled.
+
+| Prop | What it names | Components |
+| --- | --- | --- |
+| `container` | the component's own boxes | `copy_card`, `copy_code_card` (the card and its code block), `key_value` (its rows box), `bar`, `disclosure`, `search`, `entity_list`, `summary_card`, `title_description_card`, `titleDescriptionCard`, `card_body`, `card_item`, `code_block`, `canvas_panel` and `CanvasPanel` (the header), `wizard` (each step), `graph` (panel, toolbar and detail groups), `contributions_graph`, the file tree (`FileTreeView`, `renderFileTreeExplorer`), the editor (`editor_surface`, `editor_body`, `editor_sidebar`, `editor_content`, the viewer apps), `shared_steps_panel`, `runtime_action_progress` and `runtime_controls_card` (the card and its steps disclosure), `logs_view` (header, platform toggle, stats and detail modal), `source_language_visualizer` and its modal, and `ProductShellNav` (the sidebar controls) |
+| `itemContainer` | each entry of a list the component renders | `select` (each choice), `summary_card` (each stat), `shared_steps_panel`, `runtime_action_progress` and `runtime_controls_card` (each step), `logs_view` (each line), `RecentPages` (each page), `source_language_visualizer` (each language) |
+
+```tsx
+copy_card({ container: "card-01", rows, title: "Details" });
+logs_view({ container: "card-01", itemContainer: "card-03", config });
+runtime_controls_card({ actions, container: "card-01", itemContainer: "card-02", steps, title: "Controls" });
+```
+
+`key_value` boxes its rows only when it is given a `container`; a `disclosure` with a container pads its content by its `rootPadding` token. Steps and log lines that arrive after the page loads take the same item container: the panel and the log view carry it to the client in their own markup.
+
+States are generic attributes for the container to style with `on`: a chosen entry carries `data-tbf-selected="true"` and an entry left out carries `data-tbf-excluded="true"`.
 
 ```ts
 containers: {
-  "card-03": {
-    roles: ["log-line"],
-    style: { display: "flex", padding: "12px 14px" },
-    on: { ":hover": { background: token.color("gray", 800) } },
+  "card-02": {
+    style: { border: hairline, borderRadius: ui.radiusLg, padding: "9px 12px" },
+    on: { "[data-tbf-selected=\"true\"]": { background: semantic.backgroundSurface1 } },
   },
 }
 ```
 
-That emits `.tbfm-card-03, [data-tbf-container~="log-line"]`, so the application's own `<div class="tbfm-card-03">` and every log line share one look. States apply to both selectors. A variant also matches the element's `data-tbf-variant`: a card rendered with `tone: "muted"` takes the `muted` variant of the container that claims `card`. Selected and excluded rows carry `data-tbf-card-selected="true"` and `data-tbf-card-excluded="true"`.
-
-`roles` is declared on a container itself, never on a part or a variant. A role is one of `card`, `card-row` and `log-line`, and one container answers for it; an unknown role and a role claimed twice are refused when the config is read. A role no container claims renders unstyled.
+Container rules are ordinary class rules, written before the package's utilities and component styles: a utility class on the same element, such as the `padding` a call passes, wins over the container.
 
 ### Button variants
 

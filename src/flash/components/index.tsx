@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { classNames } from "#ndsvdqv80epr";
+import { primitiveStackClassName, primitiveTextClassName } from "#hzrmwbvgt2ax";
 import type { FlashType } from "#33o6e7mug9pg";
 import { FRONTEND_PREFIX, frontendClassName, frontendDataAttrs, frontendElementClass } from "#5vbaqj4pirp3";
 
@@ -61,9 +62,9 @@ function FlashShell(props: FlashShellProps) {
     role={type === "error" ? "alert" : "status"}
     >
     <span className={frontendElementClass("flash", "icon")} aria-hidden="true" />
-    <div className={frontendElementClass("flash", "body")}>
-    <span className={frontendElementClass("flash", "title")}>{title}</span>
-    {description ? <span className={frontendElementClass("flash", "description")}>{description}</span> : null}
+    <div className={primitiveStackClassName({ gap: "xs" })}>
+    <span>{title}</span>
+    {description ? <span className={primitiveTextClassName({ muted: true, size: "sm" })}>{description}</span> : null}
     {actions ? <div className={frontendElementClass("flash", "actions")}>{actions}</div> : null}
     </div>
     <span className={frontendElementClass("flash", "progress")} aria-hidden="true" hidden={!progress} />

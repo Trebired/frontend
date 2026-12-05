@@ -1,8 +1,7 @@
 import { type ReactNode } from "react";
 import { code_block } from "#c55llzkpl4ob";
 import {
-  primitiveCardAttrs,
-  primitiveCardClassName,
+  primitiveContainerClassName,
   primitiveInlineRowClassName,
   primitiveTextClassName,
   type PrimitiveButtonVariant,
@@ -19,6 +18,7 @@ type CopyCardProps = {
   actions?: ReactNode;
   children?: ReactNode;
   className?: string;
+  container?: string;
   description?: ReactNode;
   emptyText?: ReactNode;
   id?: string;
@@ -38,6 +38,7 @@ type CopyValueProps = {
   copyValue?: string;
   id?: string;
   lang?: string;
+  spread?: boolean;
   tooltip?: string;
   value: string;
   variant?: PrimitiveButtonVariant;
@@ -45,10 +46,12 @@ type CopyValueProps = {
 
 type CopyCodeCardProps = {
   className?: string;
+  container?: string;
   description?: ReactNode;
   id: string;
   label: ReactNode;
   lang?: string;
+  language?: string;
   titleAs?: CopyCardTitleLevel;
   value: string;
 };
@@ -105,7 +108,7 @@ function copyCardRows(props: CopyCardProps, rowsId: string) {
   if (hasRows(props)) {
     return (
       <div id={rowsId} {...frontendDataAttrs({ "copy-mode": "rows" })}>
-      {key_value({ rows: props.rows || [], separated: true })}
+      {key_value({ container: props.container, rows: props.rows || [], separated: true })}
       </div>
     );
   }
@@ -120,10 +123,8 @@ function copy_card(props: CopyCardProps) {
   const target = String(props.target || "").trim() || (rowsId ? `#${rowsId}` : "");
   return (
     <div
-    className={primitiveCardClassName({ className: props.className, gap: "sm" })}
+    className={primitiveContainerClassName({ className: props.className, gap: "sm", name: props.container })}
     {...(props.id ? { id: props.id } : {})}
-    {...frontendDataAttrs({ "card": "" })}
-    {...primitiveCardAttrs()}
     >
     <HeadingScope>
     {copyCardHeader(props, target)}
@@ -148,7 +149,13 @@ function copy_value(props: CopyValueProps) {
   const id = String(props.id || "").trim() || stableId("copy_value", value);
   const literal = typeof props.copyValue === "string" ? { value: props.copyValue } : {};
   return (
-    <span className={primitiveInlineRowClassName({ className: props.className, fit: true, gap: "xs", verticalCenter: true })}>
+    <span className={primitiveInlineRowClassName({
+          between: props.spread === true,
+          className: props.className,
+          fit: props.spread !== true,
+          gap: "xs",
+          verticalCenter: true,
+    })}>
     {copyValueShown(props, id, value)}
     {copy_button({
           className: frontendClassName("no-shrink"),
@@ -166,8 +173,15 @@ function copy_value(props: CopyValueProps) {
 
 function copy_code_card(props: CopyCodeCardProps) {
   return copy_card({
-      children: code_block({ id: props.id, value: props.value, wrap: true }),
+      children: code_block({
+          container: props.container,
+          id: props.id,
+          language: props.language,
+          value: props.value,
+          wrap: true,
+      }),
       className: props.className,
+      container: props.container,
       description: props.description,
       lang: props.lang,
       target: `#${props.id}`,

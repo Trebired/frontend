@@ -11,6 +11,11 @@ export {
   default as roadmap,
 } from "./roadmap.js";
 export {
+  default as Sparkline,
+  default as sparkline,
+} from "./sparkline.js";
+export type { SparklineProps } from "./sparkline.js";
+export {
   cpu_graph,
   download_graph,
   gpu_graph,

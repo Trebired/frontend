@@ -8,6 +8,7 @@ import {
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { Icon } from "#lbkpzw8nphru";
+import { primitiveInlineRowClassName, primitiveStackClassName, primitiveTextClassName } from "./../../../primitives/components/classes.js";
 import { closeModal, openModal, prepareModal } from "#8rm3pzkj3gge";
 import { resolveFrontendLogger } from "#mhi409n0a05q";
 import { uploadRootConfig } from "./../config.js";
@@ -20,7 +21,7 @@ import {
 import { dispatchUploadChange, setUploadFile } from "./../state.js";
 import type { UploadRuntimeOptions } from "./../types.js";
 import { resolveUploadFlash } from "./../runtime.js";
-import { CropFields, handleCropKey, type CropperHandle } from "./keys.js";
+import { handleCropKey, type CropperHandle } from "./keys.js";
 import { documentLanguage, sourceLanguageMessage } from "#2d8f076g07hg";
 import { FRONTEND_PREFIX, frontendClassName, frontendClassNames, frontendDataAttr, frontendDataSelector, frontendElementClass } from "#5vbaqj4pirp3";
 
@@ -120,29 +121,27 @@ function CropperView(props: CropperViewProps) {
   const lang = documentLanguage();
   const useImageLabel = props.busy ? "Saving" : uploadRootConfig(props.root).useImageLabel;
   return h("div", { className: frontendClassName("upload-crop") },
-    h("div", { className: frontendElementClass("upload-crop", "header") },
-      h("h3", { className: frontendElementClass("upload-crop", "title") }, props.title),
-      props.description
-      ? h("p", { className: frontendElementClass("upload-crop", "description") }, props.description)
-      : null,
+    h("div", { className: primitiveStackClassName({ gap: "sm" }) },
+      h("h3", null, props.title),
+      props.description ? h("p", { className: primitiveTextClassName({ muted: true }) }, props.description) : null,
     ),
     cropStage(props, imageRef, lang),
-    h("p", { className: frontendElementClass("upload-crop", "hint") },
-      sourceLanguageMessage("cropKeyboardHint", lang)),
-    h(CropFields, { cropper: activeCropper as unknown as CropperHandle, lang }),
     h("div", { className: frontendElementClass("upload-crop", "actions") },
-      h("button", {
-          className: frontendClassName("btn"),
-          disabled: props.busy,
-          onClick: props.onCancel,
-          type: "button",
-        }, h(Icon, { spec: "remixicon close-line" }), h("span", null, "Cancel")),
-      h("button", {
-          className: frontendClassName("btn"),
-          disabled: props.busy || !props.ready,
-          onClick: props.onConfirm,
-          type: "button",
-        }, h(Icon, { spec: "remixicon checkbox-circle-line" }), h("span", null, useImageLabel)),
+      h("p", { className: primitiveTextClassName({ muted: true, size: "sm" }) }, sourceLanguageMessage("cropKeyboardHint", lang)),
+      h("div", { className: primitiveInlineRowClassName({ fit: true, gap: "sm", noShrink: true }) },
+        h("button", {
+            className: frontendClassName("btn"),
+            disabled: props.busy,
+            onClick: props.onCancel,
+            type: "button",
+          }, h(Icon, { spec: "remixicon close-line" }), h("span", null, "Cancel")),
+        h("button", {
+            className: frontendClassName("btn"),
+            disabled: props.busy || !props.ready,
+            onClick: props.onConfirm,
+            type: "button",
+          }, h(Icon, { spec: "remixicon checkbox-circle-line" }), h("span", null, useImageLabel)),
+      ),
     ),
   );
 }

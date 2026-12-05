@@ -2,6 +2,7 @@ import { formatTimestamp, safeStr } from "./utils.js";
 import { getLevelStyle, getPalette } from "./style.js";
 import { getEntryMetadata, getReqId } from "./metadata.js";
 import { makeLogKey } from "./identity.js";
+import { getLogEntryOriginInstance } from "./filters.js";
 import type { FilteredLogItem, LogEntry, LogsPage } from "./types.js";
 
 function getGroupLabel(entry: LogEntry | null) {
@@ -16,6 +17,12 @@ function compactJson(value: unknown) {
   } catch {
     return String(value);
   }
+}
+
+function originInstanceLabel(page: LogsPage, entry: LogEntry | null) {
+  if (!page.state.originInstances || !page.state.originInstances.length) return "";
+  const instance = getLogEntryOriginInstance(entry as LogEntry);
+  return instance ? `#${instance}` : "";
 }
 
 export function buildLogLineView(page: LogsPage, item: FilteredLogItem) {
@@ -46,6 +53,7 @@ export function buildLogLineView(page: LogsPage, item: FilteredLogItem) {
     levelColor: levelCfg.color || "",
     levelBold: Boolean(levelCfg.bold),
     groupLabel: getGroupLabel(entry),
+    instanceLabel: originInstanceLabel(page, entry),
     message: entry && entry.message != null ? String(entry.message) : "",
     reqId,
     reqColor: palette.req || "",
@@ -70,7 +78,8 @@ function lineViewCacheKey(page: LogsPage, item: FilteredLogItem) {
   const logKey = makeLogKey(entry, sourceIndex);
   const marked = Boolean(page.state.markedLogKeys && page.state.markedLogKeys[logKey] === true);
   const highlighted = Boolean(page.state.highlightedLogKey && page.state.highlightedLogKey === logKey);
-  return [sourceIndex, logKey, marked ? 1 : 0, highlighted ? 1 : 0, page.state.showMetadata ? 1 : 0].join("|");
+  const instances = page.state.originInstances && page.state.originInstances.length ? 1 : 0;
+  return [sourceIndex, logKey, marked ? 1 : 0, highlighted ? 1 : 0, page.state.showMetadata ? 1 : 0, instances].join("|");
 }
 
 function cachedLogLineView(page: LogsPage, item: FilteredLogItem) {

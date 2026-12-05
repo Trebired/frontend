@@ -1,12 +1,13 @@
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { classNames } from "#ndsvdqv80epr";
 import { frontendClassName, frontendDataAttrs, frontendElementClass } from "#5vbaqj4pirp3";
+import { badge } from "./../../primitives/components/badge.js";
 
 type MobileBottomBarProps = HTMLAttributes<HTMLElement>;
 
 type MobileBottomBarItemProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   active?: boolean;
-  badge?: ReactNode;
+  badge?: number | string | null;
   icon?: ReactNode;
 };
 
@@ -24,6 +25,10 @@ function MobileBottomBar(props: MobileBottomBarProps) {
   );
 }
 
+function bottomBarBadge(value: unknown) {
+  return badge({ className: frontendElementClass("mobile-bottom-bar", "badge"), value });
+}
+
 function MobileBottomBarItem(props: MobileBottomBarItemProps) {
   const { active, badge, children, className, icon, ...rest } = props;
   return (
@@ -35,10 +40,10 @@ function MobileBottomBarItem(props: MobileBottomBarItemProps) {
     >
     {icon ? <span className={frontendElementClass("mobile-bottom-bar", "icon")}>{icon}</span> : null}
     <span className={frontendElementClass("mobile-bottom-bar", "label")}>{children}</span>
-    {badge ? <span className={frontendElementClass("mobile-bottom-bar", "badge")}>{badge}</span> : null}
+    {bottomBarBadge(badge)}
     </a>
   );
 }
 
-export { MobileBottomBar, MobileBottomBarItem };
+export { MobileBottomBar, MobileBottomBarItem, bottomBarBadge };
 export type { MobileBottomBarItemProps, MobileBottomBarProps };

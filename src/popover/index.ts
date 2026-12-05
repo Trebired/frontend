@@ -3,6 +3,7 @@ import {
   cssEscape,
   queryAll,
   setAriaExpanded,
+  snapToDevicePixel,
   type BindRoot,
 } from "#er0dlx1gtbzh";
 import {
@@ -53,8 +54,8 @@ function placePopover(trigger: HTMLElement, popover: HTMLElement) {
     gap,
     vw - rect.width - gap,
   );
-  popover.style.top = `${top}px`;
-  popover.style.left = `${left}px`;
+  popover.style.top = `${snapToDevicePixel(top)}px`;
+  popover.style.left = `${snapToDevicePixel(left)}px`;
   popover.setAttribute(frontendDataAttr("position"), below ? "below" : "above");
 }
 

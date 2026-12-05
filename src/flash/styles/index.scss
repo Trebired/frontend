@@ -52,7 +52,11 @@
   width: 1em;
   height: 1em;
   color: var(#{ns.css-var("feedback-flash-slot-icon")}, currentColor);
-  font-size: var(#{ns.css-var("feedback-flash-slot-icon-size")}, 13px);
+  font-size: clamp(
+    var(#{ns.css-var("feedback-flash-slot-icon-size")}, 1.125rem),
+    calc(var(#{ns.css-var("flash-text-height")}, 0px) * var(#{ns.css-var("feedback-flash-slot-icon-growth")}, 0.4)),
+    var(#{ns.css-var("feedback-flash-slot-icon-max-size")}, 1.75rem)
+  );
   background-color: currentColor;
   mask-position: center;
   mask-repeat: no-repeat;
@@ -79,31 +83,11 @@
   color: var(#{ns.css-var("feedback-flash-intents-info-icon")}, var(#{ns.css-var("feedback-flash-slot-icon")}, currentColor));
 }
 
-#{ns.element-class("flash", "body")},
-
 #{ns.element-class("flash", "form")} {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: var(#{ns.css-var("feedback-flash-layout-body-gap")}, 8px);
-}
-
-#{ns.element-class("flash", "title")},
-
-#{ns.element-class("flash", "description")} {
-  min-width: 0;
-}
-
-#{ns.element-class("flash", "title")} {
-  color: var(#{ns.css-var("feedback-flash-slot-title-color")}, currentColor);
-  font-weight: var(#{ns.css-var("feedback-flash-slot-title-font-weight")}, 400);
-  text-shadow: none;
-}
-
-#{ns.element-class("flash", "description")} {
-  color: var(#{ns.css-var("feedback-flash-slot-description-color")}, var(#{ns.css-var("text-muted")}, currentColor));
-  font-size: var(#{ns.css-var("feedback-flash-slot-description-font-size")}, 0.92rem);
-  text-shadow: none;
 }
 
 #{ns.element-class("flash", "actions")} {

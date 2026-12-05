@@ -1,4 +1,9 @@
-import { frontendClassName, frontendClassName as ns, frontendClassNames, frontendDataAttrs } from "#5vbaqj4pirp3";
+import {
+  frontendClassName,
+  frontendClassName as ns,
+  frontendClassNames,
+  frontendContainerClassName,
+} from "#5vbaqj4pirp3";
 
 import { appendClassName, joinClassNames, toText } from "./shared.js";
 
@@ -66,16 +71,12 @@ type PrimitiveGridClassOptions = {
   gap?: PrimitiveGap;
 };
 
-type PrimitiveCardClassOptions = PrimitiveStackClassOptions& {
+type PrimitiveContainerClassOptions = PrimitiveStackClassOptions& {
   layout?: "column" | "none";
+  name?: string;
   padding?: PrimitivePadding;
   scroll?: boolean;
-};
-
-type PrimitiveCardRowClassOptions = {
-  className?: unknown;
-  excluded?: boolean;
-  selected?: boolean;
+  variant?: string;
 };
 
 type PrimitiveTextClassOptions = {
@@ -170,32 +171,17 @@ function primitiveGridClassName(options: PrimitiveGridClassOptions = {}) {
   );
 }
 
-function primitiveCardClassName(options: PrimitiveCardClassOptions = {}) {
-  const { className, ...stackOptions } = options;
+function primitiveContainerClassName(options: PrimitiveContainerClassOptions = {}) {
+  const { className, name, variant, ...stackOptions } = options;
   const usesStackLayout = options.layout === "column" ||
     Boolean(options.gap || options.center || options.horizontalCenter || options.verticalCenter || options.grow || options.noShrink);
   return joinClassNames(
+    frontendContainerClassName(name, variant),
     options.layout === "none" || !usesStackLayout ? "" : primitiveStackClassName(stackOptions),
     primitivePaddingClass(options.padding),
     options.scroll ? frontendClassNames("scroll", "scroll-min") : "",
     className,
   );
-}
-
-function primitiveCardRowClassName(options: PrimitiveCardRowClassOptions = {}) {
-  return joinClassNames(options.className);
-}
-
-function primitiveCardAttrs(variant?: string) {
-  return frontendDataAttrs({ container: "card", variant: variant || undefined });
-}
-
-function primitiveCardRowAttrs(options: { excluded?: boolean; selected?: boolean } = {}) {
-  return frontendDataAttrs({
-      "card-excluded": options.excluded ? "true" : undefined,
-      "card-selected": options.selected ? "true" : undefined,
-      container: "card-row",
-  });
 }
 
 function primitiveTextClassName(options: PrimitiveTextClassOptions = {}) {
@@ -225,10 +211,7 @@ function primitiveStatusDotClassName(options: {
 
 export {
   primitiveButtonClassName,
-  primitiveCardAttrs,
-  primitiveCardClassName,
-  primitiveCardRowAttrs,
-  primitiveCardRowClassName,
+  primitiveContainerClassName,
   primitiveGapClass,
   primitiveGridClassName,
   primitiveInlineRowClassName,
@@ -245,8 +228,7 @@ export type {
   PrimitiveIconButtonSize,
   PrimitiveButtonVariant,
   PrimitiveStatusTone,
-  PrimitiveCardClassOptions,
-  PrimitiveCardRowClassOptions,
+  PrimitiveContainerClassOptions,
   PrimitiveGap,
   PrimitiveGridAuto,
   PrimitiveGridClassOptions,

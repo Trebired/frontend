@@ -3,6 +3,7 @@ import { toString } from "#dqy2d22qyujv";
 import { ownedNodes, panelIdForTab, simplifyRouteToken } from "./dom.js";
 import { registeredTabRoots } from "./registry.js";
 import { routeParamNameForFamily } from "#axubisqt0yil";
+import { pendingPage } from "#e0jb65059m6h";
 
 function familyKeyForRoot(root) {
   return root instanceof HTMLElement
@@ -51,7 +52,7 @@ function isRootVisible(root) {
 function routeTokenForRoot(root) {
   const key = routeParamNameForRoot(root);
   if (!key) return "";
-  return toString(new URLSearchParams(location.search).get(key) || "");
+  return toString(new URL(pendingPage() || location.href, location.href).searchParams.get(key) || "");
 }
 
 function writeRoute() {

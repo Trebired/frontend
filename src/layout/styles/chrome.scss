@@ -253,14 +253,7 @@
   min-width: 0;
   align-items: center;
   gap: var(#{ns.css-var("gap-xs")}, 6px);
-  padding: var(#{ns.css-var("shell-sidebar-controls-padding")}, var(#{ns.css-var("spacing-xs")}, 6px));
-}
-
-#{ns.data("container", "card")}#{ns.class("product-shell-sidebar-controls")} {
-  padding: var(
-    #{ns.css-var("shell-sidebar-controls-padding")},
-    14px 14px 12px 14px
-  );
+  padding: var(#{ns.css-var("shell-sidebar-controls-padding")}, 14px 14px 12px 14px);
 }
 
 #{ns.data("sidebar-minimized", "true")} #{ns.class("product-shell-sidebar-controls")} {

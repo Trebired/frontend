@@ -101,6 +101,7 @@ const DEFAULT_FRONTEND_CONFIG: NormalizedFrontendConfig = Object.freeze({
     forVersion: PACKAGE_VERSION,
     language: EMPTY_LANGUAGE_CONFIG,
     links: null,
+    actions: {},
     money: EMPTY_MONEY_CONFIG,
     prefix: FRONTEND_PREFIX,
     runtime: Object.freeze({

@@ -1,10 +1,8 @@
 import { frontendDataSelector } from "#5vbaqj4pirp3";
 import { createLocalTranslator } from "#dqy2d22qyujv";
 import {
-  dispatchChange,
   getHidden,
   getDropdownOptions,
-  repaintNearestModal,
   showWarning,
 } from "#c0ew0jlb0c87";
 import { documentLang } from "#dqy2d22qyujv";
@@ -256,43 +254,9 @@ function syncFromHidden(drop) {
   }
 }
 
-function autoPickSingle(drop) {
-  if (isMulti(drop)) {
-    syncFromHidden(drop);
-    return;
-  }
-
-  const items = getValueLis(drop);
-  const hidden = getHidden(drop);
-  if (!hidden) return;
-
-  if (items.length !== 1) {
-    syncFromHidden(drop);
-    return;
-  }
-
-  const only = items[0];
-  const value = dropdownOptionValue(only);
-  if (!value) {
-    syncFromHidden(drop);
-    return;
-  }
-
-  const current = String(hidden.value || "").trim();
-  if (!current) {
-    applyValue(drop, value, only.innerText, only.innerHTML);
-    dispatchChange(drop);
-    repaintNearestModal(drop);
-    return;
-  }
-
-  syncFromHidden(drop);
-}
-
 export {
   applyMultiValue,
   applyValue,
-  autoPickSingle,
   clearSingleValue,
   ensureDefaultPlaceholder,
   getMultiMax,

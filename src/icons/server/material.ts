@@ -7,7 +7,7 @@ import {
   text,
 } from "#bu1nq95e3k0f";
 import { resolveIconPackRoot } from "./options.js";
-import type { IconServerOptions, MaterialFileIconOptions } from "./types.js";
+import type { IconServerOptions } from "./types.js";
 
 const materialIconThemeCache = new Map<string, unknown>();
 
@@ -66,52 +66,13 @@ function extensionLower(value: unknown): string {
   return ext ? ext.slice(1).toLowerCase() : "";
 }
 
-function defaultMaterialLanguageId(value: unknown): string {
-  return text(value)
-  .toLowerCase()
-  .replace(/\+/gu, "p")
-  .replace(/#/gu, "sharp")
-  .replace(/[^a-z0-9]+/gu, "");
-}
-
-function materialLanguageKeys(
-  languageInput: unknown,
-  fallbackInput: unknown = "",
-  options: MaterialFileIconOptions = {},
-): string[] {
-  const raw = text(languageInput).toLowerCase();
-  const normalizeLanguageId = options.normalizeLanguageId || defaultMaterialLanguageId;
-  const normalized = normalizeLanguageId(raw);
-  const fallback = text(fallbackInput).toLowerCase().replace(/^\./u, "");
-  const keys = [
-    raw,
-    normalized,
-    raw === "tsx" || normalized === "tsx" ? "typescriptreact" : "",
-    raw === "jsx" || normalized === "jsx" ? "javascriptreact" : "",
-    raw === "shell" || raw === "bash" || normalized === "shell" || normalized === "bash"
-    ? "shellscript"
-    : "",
-    raw === "c++" || normalized === "cpp" ? "cpp" : "",
-    raw === "c#" || normalized === "csharp" ? "csharp" : "",
-    fallback,
-  ];
-  return Array.from(new Set(keys.filter(Boolean)));
-}
-
-function readMaterialFileIconRequest(
-  nameInput: unknown,
-  languageIdInput: unknown = "",
-) {
+function readMaterialFileIconRequest(nameInput: unknown) {
   const input = nameInput && typeof nameInput === "object"
   ? nameInput as Record<string, unknown>
   : {};
   const pathValue = text(input.path || input.rel_path || input.relPath || nameInput);
   const name = basename(input.name || pathValue);
-  const languageName = text(
-    input.language_name || input.languageName || input.language || languageIdInput,
-  );
-  const languageId = text(input.language_id || input.languageId || languageIdInput);
-  return { languageId, languageName, name, path: pathValue };
+  return { name, path: pathValue };
 }
 
 function resolveMaterialFolderIconId(
@@ -127,62 +88,23 @@ function resolveMaterialFolderIconId(
 
 function resolveMaterialFileIconId(
   nameInput: unknown,
-  languageIdInput: unknown = "",
-  options: MaterialFileIconOptions = {},
+  options: IconServerOptions = {},
 ): string {
   const theme = readMaterialIconTheme(options);
   if (!theme || typeof theme !== "object") return "";
-  const request = readMaterialFileIconRequest(nameInput, languageIdInput);
-  const lower = request.name.toLowerCase();
-  const nameIcon = resolveMappedMaterialIconId((theme as any).fileNames, lower, options);
+  const request = readMaterialFileIconRequest(nameInput);
+  const nameIcon = resolveMappedMaterialIconId((theme as any).fileNames, request.name.toLowerCase(), options);
   if (nameIcon) return nameIcon;
   const ext = extensionLower(request.path || request.name);
-  const extIcon = resolveMappedMaterialIconId((theme as any).fileExtensions, ext, options);
-  if (extIcon) return extIcon;
-  for (const langKey of materialLanguageKeys(request.languageId || request.languageName, ext, options)) {
-    const langIcon = resolveMappedMaterialIconId((theme as any).languageIds, langKey, options);
-    if (langIcon) return langIcon;
-  }
-  return text((theme as any).file || "");
-}
-
-function resolveMaterialLanguageIconId(
-  languageId: unknown,
-  fallbackExt: unknown = "",
-  options: MaterialFileIconOptions = {},
-): string {
-  const theme = readMaterialIconTheme(options);
-  if (!theme || typeof theme !== "object") return "";
-  const normalizeLanguageId = options.normalizeLanguageId || defaultMaterialLanguageId;
-  const normalizedId = normalizeLanguageId(languageId);
-  const canonicalExtension = options.canonicalExtensionForLanguage
-  ? text(options.canonicalExtensionForLanguage(languageId, normalizedId)).replace(/^\./u, "")
-  : "";
-  for (const langKey of materialLanguageKeys(languageId, fallbackExt || canonicalExtension, options)) {
-    const langIcon = resolveMappedMaterialIconId((theme as any).languageIds, langKey, options);
-    if (langIcon) return langIcon;
-  }
-  const ext = text(fallbackExt || canonicalExtension).toLowerCase().replace(/^\./u, "");
-  const extIcon = resolveMappedMaterialIconId((theme as any).fileExtensions, ext, options);
-  if (extIcon) return extIcon;
-  const canonicalIcon = resolveMappedMaterialIconId(
-    (theme as any).fileExtensions,
-    canonicalExtension,
-    options,
-  );
-  if (canonicalIcon) return canonicalIcon;
-  return text((theme as any).file || "");
+  return resolveMappedMaterialIconId((theme as any).fileExtensions, ext, options) ||
+    text((theme as any).file || "");
 }
 
 function resolveMaterialFileIconSpec(
   nameInput: unknown,
-  languageIdInput: unknown = "",
-  options: MaterialFileIconOptions = {},
+  options: IconServerOptions = {},
 ): string {
-  return resolveMaterialThemeIconSpec(
-    resolveMaterialFileIconId(nameInput, languageIdInput, options),
-    options,
-  );
+  return resolveMaterialThemeIconSpec(resolveMaterialFileIconId(nameInput, options), options);
 }
 
 function resolveMaterialFolderIconSpec(
@@ -192,20 +114,9 @@ function resolveMaterialFolderIconSpec(
   return resolveMaterialThemeIconSpec(resolveMaterialFolderIconId(name, options), options);
 }
 
-function resolveMaterialLanguageIconSpec(
-  languageId: unknown,
-  fallbackExt: unknown = "",
-  options: MaterialFileIconOptions = {},
-): string {
-  return resolveMaterialThemeIconSpec(
-    resolveMaterialLanguageIconId(languageId, fallbackExt, options),
-    options,
-  );
-}
-
 function resolveMaterialFileEntryIconSpec(
   entryInput: unknown,
-  options: MaterialFileIconOptions = {},
+  options: IconServerOptions = {},
 ): string {
   const entry = entryInput && typeof entryInput === "object"
   ? entryInput as Record<string, unknown>
@@ -217,11 +128,10 @@ function resolveMaterialFileEntryIconSpec(
       options,
     );
   }
-  return resolveMaterialFileIconSpec(entry, "", options);
+  return resolveMaterialFileIconSpec(entry, options);
 }
 
 export {
-  materialLanguageKeys,
   readMaterialFileIconRequest,
   readMaterialIconTheme,
   resolveMaterialFileEntryIconSpec,
@@ -229,7 +139,5 @@ export {
   resolveMaterialFileIconSpec,
   resolveMaterialFolderIconId,
   resolveMaterialFolderIconSpec,
-  resolveMaterialLanguageIconId,
-  resolveMaterialLanguageIconSpec,
   resolveMaterialThemeIconSpec,
 };

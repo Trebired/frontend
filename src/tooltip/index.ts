@@ -1,4 +1,4 @@
-import { clampNumber, isProgrammaticFocus, queryAll, type BindRoot } from "#er0dlx1gtbzh";
+import { clampNumber, isProgrammaticFocus, queryAll, snapToDevicePixel, type BindRoot } from "#er0dlx1gtbzh";
 import { adoptLayerTone, portalElement, promoteZIndex } from "#ccvonx3uhbte";
 import { FRONTEND_PREFIX, frontendClassName, frontendDataAttr, frontendDataSelector } from "#5vbaqj4pirp3";
 
@@ -109,8 +109,8 @@ function placeTooltip(trigger: HTMLElement, layer: HTMLElement) {
   : Math.min(anchor.bottom + gap, vh - tip.height - gutter);
   const centre = anchor.left + anchor.width / 2;
   const left = clampNumber(centre - tip.width / 2, gutter, Math.max(gutter, vw - tip.width - gutter));
-  layer.style.top = `${Math.max(gutter, top)}px`;
-  layer.style.left = `${left}px`;
+  layer.style.top = `${snapToDevicePixel(Math.max(gutter, top))}px`;
+  layer.style.left = `${snapToDevicePixel(left)}px`;
   layer.setAttribute(frontendDataAttr("placement"), fitsTop ? "top" : "bottom");
 }
 

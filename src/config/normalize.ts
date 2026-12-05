@@ -2,6 +2,7 @@ import { normalizeA11yConfig } from "./a11y.js";
 import { DEFAULT_FRONTEND_CONFIG, SUPPORTED_ICON_PACKS, SYSTEM_ORDER, THEME_MODE_ATTRIBUTE } from "./default/config.js";
 import { normalizeLanguageConfig } from "./language.js";
 import { normalizeLinksConfig } from "./links.js";
+import { normalizeActionsConfig } from "./actions.js";
 import { normalizeCmsConfig } from "./cms.js";
 import { normalizeMoneyConfig } from "./money.js";
 import { assertPlainObject, invalidConfig } from "./shared.js";
@@ -41,6 +42,7 @@ const FRONTEND_CONFIG_PATH = frontendConfigPath();
 
 const TOP_LEVEL_FIELDS = [
   "a11y",
+  "actions",
   "assets",
   "cms",
   "components",
@@ -236,6 +238,7 @@ function normalizeFrontendConfig(
   const design = normalizeDesignConfig(source.design, runtime.theme.modes.map((mode) => mode.key), assets.fonts);
   return {
     a11y: normalizeA11yConfig(source.a11y),
+    actions: normalizeActionsConfig(source.actions),
     assets,
     cms: normalizeCmsConfig(source.cms),
     components: normalizeComponentsConfig(source.components),

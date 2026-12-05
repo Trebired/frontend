@@ -1,6 +1,7 @@
 import { flashId } from "./duration.js";
+import { primitiveStackClassName, primitiveTextClassName } from "#hzrmwbvgt2ax";
 import type { FlashOptions, FlashType } from "./types.js";
-import { frontendClassName, frontendDataAttr, frontendElementClass, frontendModifierClass } from "#5vbaqj4pirp3";
+import { frontendClassName, frontendCssVar, frontendDataAttr, frontendElementClass, frontendModifierClass } from "#5vbaqj4pirp3";
 
 function makeButton(label: string, className: string) {
   const button = document.createElement("button");
@@ -25,12 +26,10 @@ function createFlashElement(
   setOptionalAttr(element, frontendDataAttr("flash-stack-priority"), normalizeAttrValue(options.stackPriority));
   setOptionalAttr(element, frontendDataAttr("progress-tone"), normalizeAttrValue(options.progressTone || options.progressType || type));
   element.setAttribute("role", type === "error" ? "alert" : "status");
-  element.append(
-    flashIcon(),
-    flashBody(message, description, options),
-    flashProgress(),
-  );
+  const body = flashBody(message, description, options);
+  element.append(flashIcon(), body, flashProgress());
   return {
+    body,
     element,
     progress: element.querySelector<HTMLElement>(`.${frontendElementClass("flash", "progress")}`)!,
   };
@@ -45,9 +44,8 @@ function flashIcon() {
 
 function flashBody(message: unknown, description: unknown, options: FlashOptions) {
   const body = document.createElement("div");
-  body.className = frontendElementClass("flash", "body");
+  body.className = primitiveStackClassName({ gap: "xs" });
   const title = document.createElement("span");
-  title.className = frontendElementClass("flash", "title");
   title.textContent = String(message || "");
   body.appendChild(title);
   const detail = String(description || options.description || "").trim();
@@ -57,7 +55,7 @@ function flashBody(message: unknown, description: unknown, options: FlashOptions
 
 function flashDescription(text: string) {
   const desc = document.createElement("span");
-  desc.className = frontendElementClass("flash", "description");
+  desc.className = primitiveTextClassName({ muted: true, size: "sm" });
   desc.textContent = text;
   return desc;
 }
@@ -83,6 +81,20 @@ function createDialogFlash(
   return controls;
 }
 
+function flashTextHeight(element: HTMLElement) {
+  const texts = element.querySelectorAll(":scope > div > span");
+  const first = texts[0];
+  const last = texts[texts.length - 1];
+  if (!first || !last) return 0;
+  return Math.max(0, Math.round(last.getBoundingClientRect().bottom - first.getBoundingClientRect().top));
+}
+
+function sizeFlashIcon(element: HTMLElement) {
+  for (let pass = 0; pass < 2; pass += 1) {
+    element.style.setProperty(frontendCssVar("flash-text-height"), `${flashTextHeight(element)}px`);
+  }
+}
+
 function normalizeAttrValue(value: unknown) {
   const text = String(value || "").trim().toLowerCase();
   return text ? text.replace(/[^a-z0-9_-]/gu, "") : "";
@@ -93,4 +105,4 @@ function setOptionalAttr(element: Element, name: string, value: string) {
   else element.removeAttribute(name);
 }
 
-export { createDialogFlash, createFlashElement, makeButton };
+export { createDialogFlash, createFlashElement, makeButton, sizeFlashIcon };

@@ -134,6 +134,141 @@
   );
 }
 
+#{ns.element-class("contrib-heatmap", "card")} {
+  display: flex;
+  flex-direction: row-reverse;
+  overflow-x: auto;
+  scrollbar-color: var(#{ns.css-var("border")}, currentcolor) transparent;
+  scrollbar-width: thin;
+}
+
+#{ns.class("contrib-heatmap")} {
+  #{ns.css-var("contrib-heatmap-line")}: color-mix(in srgb, var(#{ns.css-var("text")}, currentcolor) 12%, transparent);
+  #{ns.css-var("contrib-heatmap-month-line")}: color-mix(in srgb, var(#{ns.css-var("text")}, currentcolor) 45%, transparent);
+  display: grid;
+  flex: 1 0 720px;
+  grid-template-areas: ". months" "weekdays days";
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+  row-gap: 4px;
+  color: var(#{ns.css-var("text-muted")}, currentcolor);
+  font-size: 10px;
+  line-height: 1;
+  user-select: none;
+}
+
+#{ns.element-class("contrib-heatmap", "months")}, #{ns.element-class("contrib-heatmap", "days")} {
+  display: grid;
+  min-width: 0;
+}
+
+#{ns.element-class("contrib-heatmap", "months")} {
+  grid-area: months;
+  padding-left: 1px;
+}
+
+#{ns.element-class("contrib-heatmap", "month")} {
+  overflow: hidden;
+  padding-left: 3px;
+  border-left: 1px solid var(#{ns.css-var("contrib-heatmap-month-line")});
+  white-space: nowrap;
+}
+
+#{ns.element-class("contrib-heatmap", "weekdays")} {
+  display: grid;
+  grid-area: weekdays;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  align-items: center;
+  padding-top: 1px;
+  white-space: nowrap;
+}
+
+#{ns.element-class("contrib-heatmap", "days")} {
+  grid-area: days;
+  grid-template-rows: repeat(7, auto);
+  border-top: 1px solid var(#{ns.css-var("contrib-heatmap-line")});
+  border-left: 1px solid var(#{ns.css-var("contrib-heatmap-line")});
+}
+
+#{ns.element-class("contrib-heatmap", "day")} {
+  #{ns.css-var("contrib-heatmap-left")}: 0px;
+  #{ns.css-var("contrib-heatmap-top")}: 0px;
+  position: relative;
+  aspect-ratio: 1;
+  background: var(#{ns.css-var("data-graph-heatmap-empty")}, transparent);
+  box-shadow:
+  inset -1px 0 0 var(#{ns.css-var("contrib-heatmap-line")}),
+  inset 0 -1px 0 var(#{ns.css-var("contrib-heatmap-line")}),
+  inset var(#{ns.css-var("contrib-heatmap-left")}) 0 0 var(#{ns.css-var("contrib-heatmap-month-line")}),
+  inset 0 var(#{ns.css-var("contrib-heatmap-top")}) 0 var(#{ns.css-var("contrib-heatmap-month-line")});
+
+  &#{ns.data("month-left")} {
+    #{ns.css-var("contrib-heatmap-left")}: 1px;
+  }
+
+  &#{ns.data("month-top")} {
+    #{ns.css-var("contrib-heatmap-top")}: 1px;
+  }
+
+  &#{ns.data("outside")} {
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent 0 3px,
+      var(#{ns.css-var("contrib-heatmap-line")}) 3px 4px
+    );
+  }
+
+  &:not(#{ns.data("outside")}) {
+    transition: background-color 120ms ease;
+  }
+
+  &:not(#{ns.data("outside")}):hover {
+    background: var(
+      #{ns.css-var("data-graph-heatmap-hover")},
+      color-mix(in srgb, var(#{ns.css-var("text")}, currentcolor) 16%, transparent)
+    );
+  }
+}
+
+@each $level, $mix in (1: 35%, 2: 58%, 3: 80%, 4: 100%) {
+  #{ns.element-class("contrib-heatmap", "day")}#{ns.data("level", "#{$level}")}::before {
+    content: "";
+    position: absolute;
+    inset: 3px 4px 4px 3px;
+    border-radius: 2px;
+    background: var(
+      #{ns.css-var("data-graph-heatmap-level#{$level}")},
+      color-mix(in srgb, var(#{ns.css-var("focus")}, #2da44e) #{$mix}, transparent)
+    );
+  }
+}
+
+#{ns.class("sparkline")} {
+  display: inline-flex;
+  flex: none;
+  width: var(#{ns.css-var("sparkline-width")}, 155px);
+  height: var(#{ns.css-var("sparkline-height")}, 28px);
+  color: var(#{ns.css-var("data-graph-sparkline-stroke")}, var(#{ns.css-var("focus")}, #2da44e));
+
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+#{ns.element-class("sparkline", "area")} {
+  fill: var(#{ns.css-var("data-graph-sparkline-fill")}, color-mix(in srgb, currentcolor 22%, transparent));
+  stroke: none;
+}
+
+#{ns.element-class("sparkline", "line")} {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
 #{ns.element-class("graph", "timeline")} {
   display: flex;
   min-width: 0;

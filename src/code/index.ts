@@ -15,6 +15,11 @@ export {
 } from "./monaco.js";
 export type *from "./monaco.js";
 export {
+  CODE_TOKEN_PALETTE,
+  tokenizeCode,
+} from "./tokens.js";
+export type *from "./tokens.js";
+export {
   bindCodeBlocks,
   renderCodeWithin,
 } from "./runtime.js";

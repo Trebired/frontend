@@ -5,8 +5,11 @@ import { actionLabel, type ActionLabelKey } from "./labels.js";
 import { copyTargetId } from "./clipboard.js";
 import { type PrimitiveButtonSize, type PrimitiveButtonVariant, type PrimitiveStatusTone } from "#0rl8rpgzssot";
 import { frontendDataAttr, frontendDataAttrs } from "#5vbaqj4pirp3";
+import type { SubmitActionButtonOptions } from "./types.js";
+import { runtimeActionButtonState, type RuntimeActionKind, type RuntimeActionState, type RuntimeStopMode } from "./runtime.js";
 
 type StandardActionButtonProps = {
+  actionButton?: SubmitActionButtonOptions;
   button_attrs?: Record<string, unknown>;
   className?: string;
   disabled?: boolean;
@@ -16,6 +19,10 @@ type StandardActionButtonProps = {
   label?: string;
   tone?: PrimitiveStatusTone;
   type?: "button" | "submit";
+};
+
+type RuntimeActionButtonProps = StandardActionButtonProps & {
+  runtime?: RuntimeActionState;
 };
 
 type CopyButtonProps = {
@@ -29,12 +36,6 @@ type CopyButtonProps = {
   tooltip?: string;
   value?: string;
   variant?: PrimitiveButtonVariant;
-};
-
-type SaveIconButtonProps = StandardActionButtonProps & {
-  dataAttrs?: Record<string, string>;
-  display?: "icon" | "text";
-  tooltip?: string;
 };
 
 type RemoveConfirmationProps = {
@@ -51,17 +52,8 @@ const ACTION_META: Record<string, {
   tone?: PrimitiveStatusTone;
   type: "button" | "submit";
 }> = {
-  add: { icon: "remixicon add-line", key: "add", type: "submit" },
-  cancel: { icon: "remixicon close-large-line", key: "cancel", tone: "red", type: "button" },
-  create: { icon: "remixicon add-line", key: "create", type: "submit" },
-  delete: { icon: "remixicon delete-bin-line", key: "delete", tone: "red", type: "submit" },
-  drop: { icon: "remixicon delete-bin-6-line", key: "drop", tone: "red", type: "submit" },
   forceStop: { icon: "remixicon stop-circle-fill", key: "forceStop", tone: "red", type: "submit" },
-  insert: { icon: "remixicon add-line", key: "insert", type: "submit" },
-  install: { icon: "remixicon download-line", key: "install", type: "submit" },
-  remove: { icon: "remixicon close-large-line", key: "remove", tone: "red", type: "submit" },
   restart: { icon: "remixicon restart-line", key: "restart", tone: "red", type: "submit" },
-  show: { icon: "remixicon eye-line", key: "show", type: "submit" },
   start: { icon: "remixicon play-line", key: "start", type: "submit" },
   stop: { icon: "remixicon stop-circle-line", key: "stop", tone: "red", type: "submit" },
 };
@@ -78,6 +70,7 @@ function standardActionButton(
       ...(props.disabled ? { disabled: true } : {}),
       ...(props.form ? { form: props.form } : {}),
       ...(props.id ? { id: props.id } : {}),
+      ...(props.actionButton ? { actionButton: props.actionButton } : {}),
       ...(props.button_attrs && typeof props.button_attrs === "object"
         ? props.button_attrs
         : {}),
@@ -89,59 +82,34 @@ function standardActionButton(
   });
 }
 
-function add_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("add", props);
-}
-
-function cancel_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("cancel", props);
-}
-
-function create_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("create", props);
-}
-
-function delete_button(
-  props: StandardActionButtonProps & { color?: "red" | "yellow" } = {},
+function runtimeActionButton(
+  kind: "forceStop" | "restart" | "start" | "stop",
+  props: RuntimeActionButtonProps,
 ) {
-  return standardActionButton("delete", {
-      ...props,
-      tone: props.color === "yellow" ? "yellow" : props.tone,
+  const { runtime, ...rest } = props;
+  if (!runtime) return standardActionButton(kind, rest);
+  const action: RuntimeActionKind = kind === "forceStop" ? "stop" : kind;
+  const stopMode: RuntimeStopMode = kind === "forceStop" ? "force" : "graceful";
+  const state = runtimeActionButtonState(action, stopMode, runtime);
+  return standardActionButton(kind, {
+      ...rest,
+      button_attrs: { ...(rest.button_attrs || {}), ...state.attrs },
+      disabled: rest.disabled === true || state.disabled,
   });
 }
 
-function drop_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("drop", props);
+function force_stop_button(props: RuntimeActionButtonProps = {}) {
+  return runtimeActionButton("forceStop", props);
 }
 
-function force_stop_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("forceStop", props);
-}
-
-function insert_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("insert", props);
-}
-
-function install_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("install", props);
-}
-
-function remove_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("remove", props);
-}
-
-function restart_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("restart", props);
-}
-
-function show_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("show", props);
+function restart_button(props: RuntimeActionButtonProps = {}) {
+  return runtimeActionButton("restart", props);
 }
 
 function start_button(
-  props: StandardActionButtonProps & { confetti?: boolean } = {},
+  props: RuntimeActionButtonProps & { confetti?: boolean } = {},
 ) {
-  return standardActionButton("start", {
+  return runtimeActionButton("start", {
       ...props,
       button_attrs: {
         ...(props.button_attrs || {}),
@@ -150,27 +118,8 @@ function start_button(
   });
 }
 
-function stop_button(props: StandardActionButtonProps = {}) {
-  return standardActionButton("stop", props);
-}
-
-function save_icon(props: SaveIconButtonProps = {}) {
-  const display = props.display === "text" ? "text" : "icon";
-  const label = actionLabel("save", props.lang, props.label);
-  const saveIcon = <Icon spec="remixicon save-3-line" />;
-  return button({
-      type: props.type || "submit",
-      ...(props.form ? { form: props.form } : {}),
-      ...(props.id ? { id: props.id } : {}),
-      ...(props.dataAttrs || {}),
-      ...(props.button_attrs && typeof props.button_attrs === "object" ? props.button_attrs : {}),
-      ...(props.disabled ? { disabled: true } : {}),
-      className: props.className,
-      icon: display === "icon",
-      size: display === "icon" ? "lg" : undefined,
-      tooltip: display === "icon" ? String(props.tooltip || label) : false,
-      children: display === "icon" ? saveIcon : <>{saveIcon} {label}</>,
-  });
+function stop_button(props: RuntimeActionButtonProps = {}) {
+  return runtimeActionButton("stop", props);
 }
 
 function copy_button(props: CopyButtonProps) {
@@ -223,20 +172,10 @@ function removeConfirmationAttrs(props: RemoveConfirmationProps = {}) {
 }
 
 export {
-  add_button,
-  cancel_button,
   copy_button,
-  create_button,
-  delete_button,
-  drop_button,
   force_stop_button,
-  insert_button,
-  install_button,
-  remove_button,
   removeConfirmationAttrs,
   restart_button,
-  save_icon,
-  show_button,
   standardActionButton,
   start_button,
   stop_button,
@@ -244,6 +183,6 @@ export {
 export type {
   CopyButtonProps,
   RemoveConfirmationProps,
-  SaveIconButtonProps,
+  RuntimeActionButtonProps,
   StandardActionButtonProps,
 };

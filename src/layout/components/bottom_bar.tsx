@@ -2,11 +2,11 @@ import type { HTMLAttributes, MouseEventHandler, ReactNode } from "react";
 import { classNames } from "#ndsvdqv80epr";
 import { frontendDataAttrs, frontendElementClass } from "#5vbaqj4pirp3";
 import { MobileNavToggleButton } from "./header.js";
-import { MobileBottomBar, MobileBottomBarItem } from "./mobile.js";
+import { MobileBottomBar, MobileBottomBarItem, bottomBarBadge } from "./mobile.js";
 
 type BottomBarItem = {
   active?: boolean;
-  badge?: ReactNode;
+  badge?: number | string | null;
   className?: string;
   controls?: string;
   href?: string;
@@ -28,7 +28,7 @@ function bottomBarItemBody(item: BottomBarItem) {
     <>
     {item.icon ? <span className={frontendElementClass("mobile-bottom-bar", "icon")}>{item.icon}</span> : null}
     <span className={frontendElementClass("mobile-bottom-bar", "label")}>{item.label}</span>
-    {item.badge ? <span className={frontendElementClass("mobile-bottom-bar", "badge")}>{item.badge}</span> : null}
+    {bottomBarBadge(item.badge)}
     </>
   );
 }

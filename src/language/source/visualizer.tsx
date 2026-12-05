@@ -3,7 +3,7 @@ import {
   Stack,
   Text,
   button,
-  card,
+  container,
   primitiveInlineRowClassName,
   primitiveTextClassName,
 } from "#hzrmwbvgt2ax";
@@ -24,9 +24,10 @@ import { frontendClassName, frontendClassNames, frontendDataAttr, frontendDataAt
 import { Title } from "#7ly3b59upz0n";
 
 function headerCard(model: SourceLanguageScanModel) {
-  return card({
+  return container({
       className: primitiveInlineRowClassName({ gap: "sm" }),
       layout: "none",
+      name: model.container,
       children: (
         <>
         <Title fit={false}>{translate(model.lang, "languages")}</Title>
@@ -156,8 +157,9 @@ function scannedAtRow(model: SourceLanguageScanModel) {
 }
 
 function summaryCard(model: SourceLanguageScanModel) {
-  return card({
+  return container({
       gap: "xs",
+      name: model.container,
       children: (
         <>
         {sourceLanguageVisualizerRows(model)}
@@ -191,7 +193,8 @@ function source_language_visualizer(props: SourceLanguageVisualizerProps) {
   const repositoryScanVisualizerUrl = repositoryBase
   ? `${repositoryBase}/scan/visualizer`
   : "";
-  return card({
+  return container({
+      name: model.container,
       id: "repository_visualizer_card",
       [frontendDataAttr("repository-scan-visualizer-url")]: repositoryScanVisualizerUrl,
       [frontendDataAttr("repository-visualizer-card")]: "",

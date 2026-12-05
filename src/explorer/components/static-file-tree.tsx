@@ -12,6 +12,7 @@ const FILE_TREE_ROW_HEIGHT = 34;
 
 type StaticFileTreeViewProps = {
   bare?: boolean;
+  container?: string;
   emptyMessage?: string;
   highlightedPaths?: Set<string>;
   hostRef?: any;
@@ -86,6 +87,7 @@ function StaticFileTreeView(options: StaticFileTreeViewProps) {
   const emptyMessage = text(options.emptyMessage, "No file tree available.");
   const shellProps = {
     bare: options.bare === true,
+    container: options.container,
     hostRef: options.hostRef,
     scrollbarSize: options.scrollbarSize,
     scrollbarWidth: options.scrollbarWidth,

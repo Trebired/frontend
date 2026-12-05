@@ -1,6 +1,7 @@
 import { cssEscape } from "#er0dlx1gtbzh";
 import type { BindRoot } from "#er0dlx1gtbzh";
-import { frontendDataAttr, frontendEventName } from "#5vbaqj4pirp3";
+import { frontendDataAttr, frontendDataSelector, frontendEventName } from "#5vbaqj4pirp3";
+import { openModal } from "#8rm3pzkj3gge";
 import { PORTALED_SELECTOR, runSpaRebind, spaConfig } from "./config.js";
 import { runPageCleanups } from "./cleanup.js";
 import { fetchDocument } from "./fetch-document.js";
@@ -199,6 +200,10 @@ function resetWindowScroll() {
 function applyLandingScroll(targetHash: string) {
   const id = String(targetHash || "").replace(/^#/, "");
   const target = id ? document.getElementById(id) : null;
+  if (target && target.matches(frontendDataSelector("modal"))) {
+    openModal(target);
+    return;
+  }
   if (!target) {
     resetWindowScroll();
     return;

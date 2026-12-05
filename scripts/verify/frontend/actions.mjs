@@ -114,10 +114,31 @@ async function verifyActionFormSubmitsOnce(importDist) {
 async function verifyStandardButtonAttrs(importDist) {
   const { renderToStaticMarkup } = await import("react-dom/server");
   const react = await importDist("react");
-  for (const name of ["save_icon", "delete_button", "create_button"]) {
+  for (const name of ["start_button", "stop_button", "restart_button", "force_stop_button"]) {
     const html = renderToStaticMarkup(react[name]({ button_attrs: { "data-probe": "yes" }, type: "button" }));
     assert.match(html, /data-probe="yes"/u, `${name} passes button_attrs to its button: ${html}`);
   }
+  for (const name of ["add_button", "create_button", "delete_button", "save_icon", "download_button"]) {
+    assert.equal(react[name], undefined, `${name} is configured by the app under config.actions, not built into tbf`);
+  }
+  react.configureFrontendActions({
+      create: { icon: "remixicon add-line", labels: { cs: "Vytvořit", en: "Create" } },
+      signOut: { icon: "remixicon logout-box-line", labels: { en: "Sign out" }, tone: "red", type: "button" },
+  });
+  const created = renderToStaticMarkup(react.action_button("create", { lang: "cs-CZ" }));
+  assert.ok(
+    created.includes("Vytvořit") && created.includes("remixicon") && created.includes('type="submit"'),
+    `action_button uses the configured icon and label: ${created}`
+  );
+  const signOut = renderToStaticMarkup(react.action_button("signOut", { href: "/logout", label: "Sign out here" }));
+  assert.ok(
+    signOut.includes("Sign out here") && signOut.includes("tbf-red") && signOut.includes('href="/logout"'),
+    `action_button takes tone, href and a label override: ${signOut}`
+  );
+  const iconOnly = renderToStaticMarkup(react.action_button("create", { display: "icon" }));
+  assert.ok(!iconOnly.includes(">Create<") && iconOnly.includes("Create"), `an icon-only action keeps its label as the tooltip: ${iconOnly}`);
+  assert.throws(() => react.action_button("missing"), /no action named "missing"/u, "an unknown action is a config error");
+  assert.throws(() => react.configureFrontendActions({ create: { icon: "remixicon add-line" } }), /labels/u, "an action without labels is rejected");
 }
 
 async function verifyFrontendActions(context) {

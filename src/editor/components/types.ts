@@ -16,6 +16,7 @@ type EditorLabels = {
 type EditorContentProps = {
   body?: ReactNode;
   className?: string;
+  container?: string;
   defaultValue?: string;
   description?: ReactNode;
   disabled?: boolean;
@@ -34,6 +35,7 @@ type EditorContentProps = {
 type EditorSidebarProps = {
   children?: ReactNode;
   className?: string;
+  container?: string;
   description?: ReactNode;
   style?: CSSProperties;
   title: ReactNode;
@@ -41,6 +43,7 @@ type EditorSidebarProps = {
 
 type EditorSurfaceProps = {
   actions?: ReactNode;
+  container?: string;
   extendGroup?: string;
   extendId?: string;
   fullIdeUrl?: string;

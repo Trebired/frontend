@@ -12,6 +12,7 @@ const SIDEBAR_STATE_TONES: Record<string, StatusDotTone> = {
   starting: "yellow",
   stopped: "gray",
   stopping: "yellow",
+  unknown: "gray",
 };
 
 function sidebarStateTone(state: string): StatusDotTone {

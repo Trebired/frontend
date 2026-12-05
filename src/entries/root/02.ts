@@ -52,6 +52,7 @@ export {
   dropdownRootConfig,
   getDropdownOptions,
   getHidden,
+  pickerValue,
   resolveNamedDropdownInput,
   searchManager,
   setDropdownOptionConfig,
@@ -169,6 +170,8 @@ export type *from "#8rm3pzkj3gge";
 export {
   FRONTEND_PREFIX,
   frontendClassName,
+  frontendContainerClassName,
+  frontendContainerPartClassName,
   frontendCssVar,
   frontendDataAttr,
   frontendDataAttrs,

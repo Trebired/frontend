@@ -4,7 +4,14 @@ import { FullscreenTarget } from "#vbkfq413o3u7";
 import { FullscreenToggle } from "#85ylxmukhmrq";
 import { surfaceClass, type SurfaceSize, type SurfaceTone } from "#vuk08leruwgb";
 import type { PrimitiveButtonVariant } from "#0rl8rpgzssot";
-import { FRONTEND_PREFIX, frontendClassName, frontendDataAttr, frontendDataAttrs, frontendElementClass } from "#5vbaqj4pirp3";
+import {
+  FRONTEND_PREFIX,
+  frontendClassName,
+  frontendContainerClassName,
+  frontendDataAttr,
+  frontendDataAttrs,
+  frontendElementClass,
+} from "#5vbaqj4pirp3";
 import { HeadingScope } from "#7ly3b59upz0n";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -17,12 +24,13 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: PrimitiveButtonVariant;
 };
 
-type CardProps = HTMLAttributes<HTMLElement> & {
+type ContainerProps = HTMLAttributes<HTMLElement> & {
   as?: "a" | "article" | "div" | "li" | "section";
   href?: string;
   interactive?: boolean;
+  name?: string;
   softRedirect?: boolean;
-  tone?: SurfaceTone;
+  variant?: string;
 };
 
 type BrandCanvasProps = HTMLAttributes<HTMLElement> & {
@@ -49,6 +57,7 @@ type HairlineCellProps = HTMLAttributes<HTMLElement> & {
 
 type CanvasPanelProps = HTMLAttributes<HTMLDivElement> & {
   actions?: ReactNode;
+  container?: string;
   fullscreenGroup?: string;
   fullscreenId?: string;
   lang?: string;
@@ -94,16 +103,15 @@ function Button(props: ButtonProps) {
   );
 }
 
-function Card(props: CardProps) {
-  const { as, children, className, href, interactive, softRedirect, tone, ...rest } = props;
+function Container(props: ContainerProps) {
+  const { as, children, className, href, interactive, name, softRedirect, variant, ...rest } = props;
   const Tag = as || (href ? "a" : "div");
   const isInteractive = interactive ?? Boolean(href);
   return (
     <Tag
     {...rest}
-    className={classNames(className) || undefined}
+    className={classNames(frontendContainerClassName(name, variant), className) || undefined}
     href={Tag === "a" ? href : undefined}
-    {...frontendDataAttrs({ "card": "", container: "card", variant: tone || undefined })}
     {...frontendDataAttrs({ "interactive": isInteractive ? "true" : undefined })}
     {...frontendDataAttrs({ "soft-redirect": softRedirect === true ? "" : undefined })}
     >
@@ -194,11 +202,12 @@ function HairlineCell(props: HairlineCellProps) {
 }
 
 function CanvasPanel(props: CanvasPanelProps) {
-  const { actions, children, className, fullscreenGroup, fullscreenId, lang, subtitle, title, ...rest } = props;
+  const { actions, children, className, container, fullscreenGroup, fullscreenId, lang, subtitle, title, ...rest } = props;
   const body = (
     <div {...rest} className={classNames(frontendClassName("canvas-panel"), className)} {...frontendDataAttrs({ "canvas-panel": "" })}>
     <CanvasPanelHeader
     actions={actions}
+    container={container}
     fullscreenGroup={fullscreenGroup}
     fullscreenId={fullscreenId}
     lang={lang}
@@ -215,7 +224,7 @@ function CanvasPanel(props: CanvasPanelProps) {
 
 type CanvasPanelHeaderProps = Pick<
 CanvasPanelProps,
-"actions" | "fullscreenGroup" | "fullscreenId" | "lang" | "subtitle" | "title"
+"actions" | "container" | "fullscreenGroup" | "fullscreenId" | "lang" | "subtitle" | "title"
 >;
 
 function CanvasPanelHeader(props: CanvasPanelHeaderProps) {
@@ -225,7 +234,7 @@ function CanvasPanelHeader(props: CanvasPanelHeaderProps) {
   ? <div className={frontendElementClass("canvas-panel", "actions")}>{props.actions}</div>
   : null;
   return (
-    <div className={classNames(frontendElementClass("canvas-panel", "header"))} {...frontendDataAttrs({ container: "card" })}>
+    <div className={classNames(frontendElementClass("canvas-panel", "header"), frontendContainerClassName(props.container))}>
     <div className={frontendElementClass("canvas-panel", "top")}>
     {hasTitles ? (
         <div className={frontendElementClass("canvas-panel", "titles")}>
@@ -246,7 +255,7 @@ export {
   BrandCanvas,
   Button,
   CanvasPanel,
-  Card,
+  Container,
   HairlineCell,
   HairlinePanel,
 };
@@ -254,7 +263,7 @@ export type {
   BrandCanvasProps,
   ButtonProps,
   CanvasPanelProps,
-  CardProps,
+  ContainerProps,
   HairlineCellProps,
   HairlinePanelProps,
 };

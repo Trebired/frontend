@@ -48,6 +48,8 @@ export interface LogsUi {
   togglePlatform: HTMLInputElement | null;
   groupSelect: HTMLInputElement | HTMLSelectElement | null;
   levelSelect: HTMLInputElement | HTMLSelectElement | null;
+  originInstanceSelect: HTMLInputElement | HTMLSelectElement | null;
+  originInstanceFilter: HTMLElement | null;
   totalEl: HTMLElement | null;
   visibleEl: HTMLElement | null;
   groupTotalEl: HTMLElement | null;
@@ -88,6 +90,11 @@ export interface LogsDomIds {
   levelInput: string;
   levelList: string;
   levelInputName: string;
+  originInstanceDropdown: string;
+  originInstanceFilter: string;
+  originInstanceInput: string;
+  originInstanceList: string;
+  originInstanceInputName: string;
   total: string;
   visible: string;
   groupTotal: string;
@@ -207,6 +214,7 @@ export interface LogsPage {
     showJumpToBottom?: boolean;
     showMetadata?: boolean;
     rawMode?: boolean;
+    originInstances?: string[];
     forceBottomVersion?: number;
     nextHistoryOffset?: number;
     hasMoreHistory?: boolean;

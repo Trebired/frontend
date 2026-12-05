@@ -1,5 +1,5 @@
 import { logLineElementId } from "#n0r5108fmldy";
-import { frontendClassName, frontendClassNames, frontendDataAttr } from "#5vbaqj4pirp3";
+import { frontendClassName, frontendClassNames, frontendContainerClassName, frontendDataAttr } from "#5vbaqj4pirp3";
 import React from "react";
 import { logsT } from "#gu61mitj537f";
 import { primitiveGapClass } from "#hzrmwbvgt2ax";
@@ -88,6 +88,20 @@ function groupCell(view) {
   );
 }
 
+function instanceCell(view) {
+  if (!view.instanceLabel) return null;
+  return React.createElement(
+    "span",
+    {
+      className: frontendClassNames("log-cell", "log-instance"),
+      [frontendDataAttr("role")]: "instance",
+      style: { color: "var(--text-color-muted)" },
+      title: logsT("instance", { index: view.instanceLabel.slice(1) }),
+    },
+    view.instanceLabel,
+  );
+}
+
 function requestSpan(view) {
   if (!view.reqId) return null;
   return React.createElement(
@@ -147,7 +161,7 @@ function highlightedStyle(view) {
   };
 }
 
-function LogRowView({ view, onOpen, onToggleMarker }) {
+function LogRowView({ itemContainer, view, onOpen, onToggleMarker }) {
   function open(event) {
     if (typeof onOpen === "function") onOpen(view.logKey, event.currentTarget);
   }
@@ -161,8 +175,11 @@ function LogRowView({ view, onOpen, onToggleMarker }) {
   return React.createElement(
     "div",
     {
-      className: [primitiveGapClass("xs"), frontendClassNames("padding-xs2", "min-height-fit")].join(" "),
-      [frontendDataAttr("container")]: "log-line",
+      className: [
+        frontendContainerClassName(itemContainer),
+        primitiveGapClass("xs"),
+        frontendClassNames("padding-xs2", "min-height-fit"),
+      ].filter(Boolean).join(" "),
       [frontendDataAttr("log-key")]: view.logKey,
       id: logLineElementId(view.entry && view.entry.id) || undefined,
       role: "button",
@@ -177,6 +194,7 @@ function LogRowView({ view, onOpen, onToggleMarker }) {
     timestampCell(view),
     levelCell(view),
     groupCell(view),
+    instanceCell(view),
     messageCell(view),
     stackBlock(view),
   );

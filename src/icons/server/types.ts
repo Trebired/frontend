@@ -45,10 +45,7 @@ type IconPackIndex = {
   packRoot: string;
 };
 
-type MaterialFileIconOptions = IconServerOptions& {
-  canonicalExtensionForLanguage?: (language: unknown, id?: unknown) => string;
-  normalizeLanguageId?: (language: unknown) => string;
-};
+type MaterialFileIconOptions = IconServerOptions;
 
 export type {
   IconPackIndex,

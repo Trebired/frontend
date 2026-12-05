@@ -73,10 +73,16 @@ const pendingElementRefreshes = new Set<HTMLElement>();
 let elementRefreshTimer: ReturnType<typeof setTimeout>|null = null;
 let elementRefreshRunning: Promise<void>|null = null;
 
+function matchingDisclosure(next: HTMLElement, open: HTMLElement) {
+  if (open.id) return next.querySelector(`#${cssEscape(open.id)}`);
+  const panel = open.getAttribute("aria-controls");
+  return panel ? next.querySelector(`${frontendDataSelector("disclosure")}[aria-controls="${cssEscape(panel)}"]`) : null;
+}
+
 function keepOpenDisclosures(current: HTMLElement, next: HTMLElement) {
   const openAttr = frontendDataAttr("disclosure-open");
-  current.querySelectorAll<HTMLElement>(`${frontendDataSelector("disclosure")}[${openAttr}="true"][id]`).forEach((open) => {
-      const fresh = next.querySelector(`#${cssEscape(open.id)}`);
+  current.querySelectorAll<HTMLElement>(`${frontendDataSelector("disclosure")}[${openAttr}="true"]`).forEach((open) => {
+      const fresh = matchingDisclosure(next, open);
       if (fresh) fresh.setAttribute(openAttr, "true");
   });
 }

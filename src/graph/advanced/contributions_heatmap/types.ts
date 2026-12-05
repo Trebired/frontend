@@ -14,15 +14,10 @@ type contribution_summary = {
 };
 
 type contributions_graph_props = {
+  container?: string;
   data: contribution_summary;
   emptyDescription?: string;
   lang?: string;
-};
-
-type heatmap_tooltip_state = {
-  label: string;
-  left: number;
-  top: number;
 };
 
 type ContributionTranslator = (
@@ -35,5 +30,4 @@ export type {
   contribution_day,
   contribution_summary,
   contributions_graph_props,
-  heatmap_tooltip_state,
 };

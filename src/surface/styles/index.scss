@@ -233,14 +233,11 @@
 #{ns.element-class("canvas-panel", "header")} {
   display: flex;
   min-width: 0;
+  min-height: 0;
   flex: 0 0 auto;
   flex-direction: column;
   align-items: stretch;
   gap: var(#{ns.css-var("gap-xs")}, 8px);
-}
-
-#{ns.element-class("canvas-panel", "header")}#{ns.data("container", "card")} {
-  min-height: 0;
   padding: 8px 10px;
   overflow: visible;
 }

@@ -4,17 +4,43 @@ import { toString } from "#dqy2d22qyujv";
 import dropdown from "#79y0zfcyhzga";
 import { Icon } from "#lbkpzw8nphru";
 import shared_steps_panel from "#hpgy4recky69";
-import type { StepsRecord, StepsSave } from "./../steps/record.js";
+import type { StepsRecord } from "./../steps/record.js";
 import { jsonScript } from "#ndsvdqv80epr";
+import { container } from "#6hfutrhvm6x6";
+import { primitiveStackClassName } from "#0rl8rpgzssot";
+import { InlineRow, Text, TitleDescription } from "#tlkyab3pczjn";
+import { LiveRegion } from "#i6fiia6z4x10";
 
 type attr_map = Record<string, string | number | boolean | null | undefined>;
 
 type RuntimeActionProgressProps = {
+  container?: string;
+  dataAttrs?: Record<string, string>;
   emptyCopy?: string;
   groupHeaders?: Record<string, ReactNode> | null;
+  itemContainer?: string;
   lang?: string;
   record?: StepsRecord | null;
-  save?: StepsSave | null;
+};
+
+type RuntimeControlsCardLive = {
+  channel: string;
+  event: string | string[];
+  region: string;
+  room?: string;
+};
+
+type RuntimeControlsCardProps = {
+  actions?: ReactNode;
+  attrs?: Record<string, string>;
+  children?: ReactNode;
+  container?: string;
+  description?: ReactNode;
+  itemContainer?: string;
+  live?: RuntimeControlsCardLive;
+  message?: ReactNode;
+  steps?: RuntimeActionProgressProps | null;
+  title: ReactNode;
 };
 
 type RuntimeActivityBootstrapProps = {
@@ -69,10 +95,13 @@ function runtimeOptions() {
 
 function runtime_action_progress(props: RuntimeActionProgressProps = {}) {
   return shared_steps_panel({
+      container: props.container,
+      itemContainer: props.itemContainer,
       type: "disclosure",
       lang: props.lang,
       progressBarAttr: frontendDataAttr("runtime-action-progress-bar"),
       dataAttrs: {
+        ...(props.dataAttrs || {}),
         [frontendDataAttr("runtime-action-progress-panel")]: "",
       },
       emptyCopy:
@@ -80,7 +109,48 @@ function runtime_action_progress(props: RuntimeActionProgressProps = {}) {
       hidden: false,
       groupHeaders: props.groupHeaders,
       record: props.record,
-      save: props.save,
+  });
+}
+
+function runtimeControls(props: RuntimeControlsCardProps) {
+  const controls = (
+    <>
+    {props.actions ? <InlineRow gap="xs" wrap>{props.actions}</InlineRow> : null}
+    {props.message ? <Text as="p" muted size="sm">{props.message}</Text> : null}
+    </>
+  );
+  const live = props.live;
+  if (!live) return controls;
+  return (
+    <LiveRegion
+    as="div"
+    channel={live.channel}
+    className={primitiveStackClassName({ gap: "sm" })}
+    event={live.event}
+    region={live.region}
+    room={live.room}
+    >
+    {controls}
+    </LiveRegion>
+  );
+}
+
+function runtime_controls_card(props: RuntimeControlsCardProps) {
+  const steps = props.steps
+  ? runtime_action_progress({ container: props.container, itemContainer: props.itemContainer, ...props.steps })
+  : null;
+  return container({
+      ...(props.attrs || {}),
+      children: (
+        <>
+        <TitleDescription description={props.description} gap="xs" title={props.title} />
+        {props.children}
+        {runtimeControls(props)}
+        {steps}
+        </>
+      ),
+      gap: "sm",
+      name: props.container,
   });
 }
 
@@ -121,10 +191,13 @@ function runtime_dropdown(props: runtime_dropdown_props) {
 export {
   runtime_action_progress,
   runtime_activity_bootstrap,
+  runtime_controls_card,
   runtime_dropdown,
 };
 export type {
   RuntimeActionProgressProps,
   RuntimeActivityBootstrapProps,
+  RuntimeControlsCardLive,
+  RuntimeControlsCardProps,
   runtime_dropdown_props,
 };

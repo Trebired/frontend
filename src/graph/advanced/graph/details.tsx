@@ -5,8 +5,7 @@ import type { key_value_group, key_value_row } from "./types.js";
 import {
   Grid,
   Stack,
-  primitiveCardAttrs,
-  primitiveCardClassName,
+  primitiveContainerClassName,
   primitiveTextClassName,
 } from "#hzrmwbvgt2ax";
 
@@ -63,7 +62,7 @@ function safeGroupedDetails(groups: key_value_group[]) {
   .filter((group) => group.rows.length);
 }
 
-function renderGroupedDetails(groups: key_value_group[]) {
+function renderGroupedDetails(groups: key_value_group[], container?: string) {
   const safeGroups = safeGroupedDetails(groups);
   if (!safeGroups.length) return null;
 
@@ -71,8 +70,7 @@ function renderGroupedDetails(groups: key_value_group[]) {
     <Stack gap="sm">
     {safeGroups.map((group, groupIndex) => (
           <div
-          className={primitiveCardClassName({ gap: "sm" })}
-          {...primitiveCardAttrs()}
+          className={primitiveContainerClassName({ gap: "sm", name: container })}
           key={`graph_group_${group.title || "group"}_${groupIndex}`}
           >
           {group.title ? <HeadingScope><Title fit={false}>{group.title}</Title></HeadingScope> : null}
@@ -104,7 +102,7 @@ function renderRowDetails(rows: key_value_row[]) {
     <Grid gap="sm">
     {safeRows.map((row, rowIndex) => (
           <div
-          className={primitiveCardClassName({ gap: "sm" })}
+          className={primitiveContainerClassName({ gap: "sm" })}
           key={`graph_row_${String(row.label || "row")}_${rowIndex}`}
           >
           <span className={frontendClassNames("label", "lh-xs")}>{String(row.label || "")}</span>

@@ -1,6 +1,6 @@
 export {
-  markStepsChanged,
   progress,
+  readStepsPanelRecord,
   renderStepsPanel,
 } from "./controller.js";
 export type *from "./controller.js";
@@ -15,5 +15,5 @@ export type { SharedStepsPanelProps } from "./panel.js";
 export { default } from "./controller.js";
 export { SharedStepCards } from "./cards.js";
 export { StepsGroupCount, StepsGroupSlot, steps_group_count, steps_group_slot } from "./slot.js";
-export { normalizeStepsRecord, STEPS_SAVE_EVENT } from "./record.js";
-export type { StepsRecord, StepsSave } from "./record.js";
+export { normalizeStepsRecord } from "./record.js";
+export type { StepsRecord } from "./record.js";

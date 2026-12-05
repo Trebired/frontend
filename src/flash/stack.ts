@@ -1,4 +1,5 @@
 import { applyZIndex, promoteZIndex } from "#ccvonx3uhbte";
+import { sizeFlashIcon } from "./elements.js";
 import { FRONTEND_PREFIX, frontendClassName, frontendCssVar, frontendDataAttr, frontendDataSelector } from "#5vbaqj4pirp3";
 
 const FLASH_STACK_ID = `${FRONTEND_PREFIX}_flash_stack`;
@@ -52,6 +53,7 @@ function layoutFlashStack(stack: HTMLElement) {
   const expanded = stack.getAttribute(frontendDataAttr("expanded")) === "true";
   let offset = 0;
   items.forEach((item, index) => {
+      sizeFlashIcon(item);
       item.style.zIndex = String(1000 + index + 1);
       item.style.setProperty(frontendCssVar("flash-y"), `${expanded ? -offset : -index * 9}px`);
       offset += item.getBoundingClientRect().height + 10;

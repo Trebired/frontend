@@ -16,6 +16,7 @@ function readFileTreeConfig(root: HTMLElement, options: SourceLanguageRuntimeOpt
   ? config.highlightedPaths.map((entry) => text(entry)).filter(Boolean)
   : [];
   return {
+    container: text(config.container),
     emptyMessage: text(config.emptyMessage, translate(options.lang, "noMatchingFiles")),
     highlightedPaths,
     repositoryBase: text(config.repositoryBase, options.repositoryBase),
@@ -50,6 +51,7 @@ function renderSourceLanguageFileTree(
   }
   renderFileTreeExplorer(root, {
       autoExpandPaths: config.highlightedPaths,
+      container: config.container,
       emptyMessage: config.emptyMessage,
       highlightedPaths: config.highlightedPaths,
       interactive: false,

@@ -20,30 +20,16 @@ function forceBottomOnFilterChange(page: LogsPage) {
   }
 }
 
+function filterSelector(inputId: string, marker: string, name: string) {
+  return `#${inputId}, ${frontendDataSelector("log-filter-input", marker)}, input[name="${name}"], select[name="${name}"]`;
+}
+
 function isLogFilterTarget(page: LogsPage, target: Element) {
+  const ids = page.domIds;
   return (
-    target.matches(
-      "#" +
-        page.domIds.groupInput +
-        `, ${frontendDataSelector("log-filter-input", "group")}` +
-        ', input[name="' +
-        page.domIds.groupInputName +
-        '"]' +
-        ', select[name="' +
-        page.domIds.groupInputName +
-        '"]',
-    ) ||
-      target.matches(
-      "#" +
-        page.domIds.levelInput +
-        `, ${frontendDataSelector("log-filter-input", "level")}` +
-        ', input[name="' +
-        page.domIds.levelInputName +
-        '"]' +
-        ', select[name="' +
-        page.domIds.levelInputName +
-        '"]',
-    )
+    target.matches(filterSelector(ids.groupInput, "group", ids.groupInputName)) ||
+      target.matches(filterSelector(ids.levelInput, "level", ids.levelInputName)) ||
+      target.matches(filterSelector(ids.originInstanceInput, "instance", ids.originInstanceInputName))
   );
 }
 

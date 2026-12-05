@@ -1,0 +1,32 @@
+@use "@trebired/bundler/namespace" as ns;
+
+#{ns.class("date-field")} {
+  display: inline-flex;
+  min-width: 0;
+}
+
+#{ns.class("date-field-trigger")} {
+  display: inline-flex;
+  align-items: center;
+  gap: var(#{ns.css-var("gap-xs")}, 8px);
+  width: auto;
+  min-width: 10rem;
+  cursor: pointer;
+  text-align: start;
+}
+
+#{ns.class("date-field-trigger")}#{ns.data("date-field-empty", "true")} #{ns.element-class("date-field", "value")} {
+  color: var(#{ns.css-var("text-muted")}, currentcolor);
+}
+
+#{ns.class("date-field-panel")} {
+  gap: var(#{ns.css-var("gap-sm")}, 8px);
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+}
+
+#{ns.element-class("date-field", "footer")} {
+  display: flex;
+  justify-content: space-between;
+  gap: var(#{ns.css-var("gap-sm")}, 8px);
+}

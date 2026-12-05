@@ -9,7 +9,6 @@ type tabs_item = {
   buttonAttributes?: Record<string, unknown>;
   buttonClassName?: string;
   defaultActive?: boolean;
-  hasNestedTabs?: boolean;
   hidden?: boolean;
   id: string;
   label?: ReactNode;
@@ -24,7 +23,6 @@ type tabs_props = {
   headerClassName?: string;
   headerLeading?: ReactNode;
   headerLeadingRow?: number;
-  hoistFamilyToParent?: boolean;
   id?: string;
   initialValue?: string;
   items: Array<tabs_item|null|undefined|false>;
@@ -44,30 +42,15 @@ type tab_panel_props = {
   route: string;
 };
 type tabs_model = {
-  activeHasNestedTabs: boolean;
   activeId: string;
-  collapseNestedSpacing: boolean;
   familyClassName: string;
-  familyStyle?: Record<string, unknown>;
   hasHeaderLeading: boolean;
-  hasNestedTabs: boolean;
   initialValue: string;
   items: tabs_item[];
   listClassName: string;
   requestedHeaderLeadingRow: number;
   rootId: string;
 };
-
-function mergeStyle(
-  baseStyle: Record<string, unknown>|undefined,
-  extraStyle: Record<string, unknown>|undefined,
-) {
-  if (!baseStyle && !extraStyle) return undefined;
-  return {
-    ...(baseStyle || {}),
-    ...(extraStyle || {}),
-  };
-}
 
 function normalizedItems(props: tabs_props) {
   return Array.isArray(props.items)
@@ -104,18 +87,6 @@ function resolveHeaderLeadingRow(props: tabs_props) {
   : 0;
 }
 
-function resolveFamilyStyle(props: tabs_props, collapseNestedSpacing: boolean) {
-  const familyAttributes = (props.familyAttributes || {}) as any;
-  const baseStyle =
-  familyAttributes && typeof familyAttributes.style === "object"
-  ? (familyAttributes.style as Record<string, unknown>)
-  : undefined;
-  return mergeStyle(
-    baseStyle,
-    collapseNestedSpacing ? { gap: "0px" } : undefined,
-  );
-}
-
 function routeInitialValue(currentUrl: string, familyKey: string) {
   const key = routeParamNameForFamily(familyKey);
   const url = toString(currentUrl);
@@ -141,25 +112,16 @@ function buildTabsModel(props: tabs_props, currentUrl: string): tabs_model {
   const items = normalizedItems(props);
   const initialValue = resolveInitialValue(props, currentUrl);
   const activeItem = activeItemFor(items, initialValue);
-  const hasNestedTabs = items.some((item) => item.hasNestedTabs === true);
-  const activeHasNestedTabs = Boolean(
-    activeItem && activeItem.hasNestedTabs === true,
-  );
-  const collapseNestedSpacing = hasNestedTabs && !activeHasNestedTabs;
   return {
-    activeHasNestedTabs,
     activeId: toString(activeItem && activeItem.id),
-    collapseNestedSpacing,
     familyClassName: joinClassNames([
         primitiveStackClassName({ className: "tabs-family", gap: "xs" }),
         toString(props.familyClassName),
     ]),
-    familyStyle: resolveFamilyStyle(props, collapseNestedSpacing),
     hasHeaderLeading:
     props.headerLeading !== undefined &&
       props.headerLeading !== null &&
       props.headerLeading !== false,
-    hasNestedTabs,
     initialValue,
     items,
     listClassName: joinClassNames([frontendClassName("tabs"), toString(props.listClassName)]),

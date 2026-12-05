@@ -7,8 +7,8 @@ import {
   setDropdownLabel as setSharedDropdownLabel,
   setDropdownOptionConfig,
 } from "#z2c0jqmjqds4";
-import { getGroupsFromLogs, getLevelsFromLogs } from "./filters.js";
-import { safeStr } from "./utils.js";
+import { getGroupsFromLogs, getLevelsFromLogs, getOriginInstancesFromLogs } from "./filters.js";
+import { logsT, safeStr } from "./utils.js";
 import type { LogsPage } from "./types.js";
 
 type DropdownInput = HTMLInputElement | HTMLSelectElement;
@@ -83,6 +83,8 @@ function resolveDropdownList(
   : null;
 }
 
+type OptionLabel = (value: string) => string;
+
 function optionLabelForValue(value: string) {
   const text = safeStr(value);
   return text || "all";
@@ -102,10 +104,11 @@ function setLogsDropdownLabel(
   rootEl: HTMLElement | null,
   listEl: HTMLElement,
   value: string,
+  labelFor: OptionLabel = optionLabelForValue,
 ) {
   if (!rootEl) return;
 
-  const label = optionLabelForValue(value);
+  const label = labelFor(value);
   const html = getDropdownLabelHtml(listEl, value);
   setSharedDropdownLabel(rootEl, label, html);
 }
@@ -146,9 +149,10 @@ function appendDropdownValue(
   listEl: HTMLElement,
   value: string,
   selected: boolean,
+  labelFor: OptionLabel = optionLabelForValue,
 ) {
   const li = document.createElement("li");
-  const label = optionLabelForValue(value);
+  const label = labelFor(value);
   li.setAttribute(frontendDataAttr("dropdown-option"), "");
   setDropdownOptionConfig(li, {
       label,
@@ -180,11 +184,12 @@ function rebuildDropdownList(
   listEl: HTMLElement,
   nextValues: string[],
   next: string,
+  labelFor: OptionLabel = optionLabelForValue,
 ) {
   listEl.textContent = "";
 
   for (const value of nextValues) {
-    appendDropdownValue(listEl, value, value === next);
+    appendDropdownValue(listEl, value, value === next, labelFor);
   }
 }
 
@@ -203,6 +208,7 @@ function syncDropdown(
   inputEl: DropdownInput | null,
   listEl: HTMLElement | null,
   values: string[],
+  labelFor: OptionLabel = optionLabelForValue,
 ) {
   if (!inputEl || !listEl) return;
 
@@ -214,13 +220,13 @@ function syncDropdown(
 
   if (!changed) {
     inputEl.value = next;
-    setLogsDropdownLabel(rootEl, listEl, next);
+    setLogsDropdownLabel(rootEl, listEl, next, labelFor);
     return;
   }
 
-  rebuildDropdownList(listEl, nextValues, next);
+  rebuildDropdownList(listEl, nextValues, next, labelFor);
   inputEl.value = next;
-  setLogsDropdownLabel(rootEl, listEl, next);
+  setLogsDropdownLabel(rootEl, listEl, next, labelFor);
   inputEl.dispatchEvent(new Event("change", { bubbles: true }));
   refreshDropdownSearch(listEl);
 }
@@ -266,4 +272,28 @@ export function syncLevelSelect(page: LogsPage) {
 
   page.ui.levelSelect = inputEl;
   syncDropdown(rootEl, inputEl, listEl, getLevelsFromLogs(page));
+  syncOriginInstanceSelect(page);
+}
+
+function originInstanceLabel(value: string) {
+  return value === "all" ? logsT("allInstances") : logsT("instance", { index: value });
+}
+
+function syncOriginInstanceSelect(page: LogsPage) {
+  const rootEl = resolveLogsDropdownRoot(page, page.ui.originInstanceSelect, page.domIds.originInstanceDropdown, "instance");
+  const inputEl = resolveLogsDropdownInput(
+    page,
+    page.ui.originInstanceSelect,
+    rootEl,
+    page.domIds.originInstanceInput,
+    "instance",
+    page.domIds.originInstanceInputName,
+  );
+  const listEl = resolveDropdownList(page, rootEl, page.domIds.originInstanceList);
+  const instances = getOriginInstancesFromLogs(page);
+  const several = instances.length > 1;
+  page.state.originInstances = several ? instances : [];
+  page.ui.originInstanceSelect = inputEl;
+  if (page.ui.originInstanceFilter) page.ui.originInstanceFilter.hidden = !several;
+  syncDropdown(rootEl, inputEl, listEl, several ? instances : [], originInstanceLabel);
 }

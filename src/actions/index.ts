@@ -80,21 +80,21 @@ export {
 } from "./labels.js";
 export type *from "./labels.js";
 export {
-  add_button,
-  cancel_button,
   copy_button,
-  create_button,
-  delete_button,
-  drop_button,
   force_stop_button,
-  insert_button,
-  install_button,
   removeConfirmationAttrs,
-  remove_button,
   restart_button,
-  save_icon,
-  show_button,
   start_button,
   stop_button,
 } from "./standard-buttons.js";
 export type *from "./standard-buttons.js";
+export { action_button, configureFrontendActions } from "./configured.js";
+export type { ConfiguredActionButtonProps } from "./configured.js";
+export {
+  applyRuntimeActionStates,
+  normalizeRuntimeStatus,
+  RUNTIME_STATUSES,
+  runtimeActionAllowed,
+  runtimeButtonsIn,
+} from "./runtime.js";
+export type *from "./runtime.js";

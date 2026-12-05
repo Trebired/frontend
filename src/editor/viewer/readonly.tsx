@@ -1,10 +1,11 @@
 import { frontendClassName } from "#5vbaqj4pirp3";
-import { Text, card } from "#hzrmwbvgt2ax";
+import { Text, container } from "#hzrmwbvgt2ax";
 import { normalizePath, text } from "./shared.js";
 import { ReadonlyMonacoDiffPane, ReadonlyMonacoPane } from "./monaco.js";
 
 function EmptyEditorMessage(props: any) {
-  return card({
+  return container({
+      name: props.container,
       style: { minHeight: props.minHeight },
       center: true,
       className: frontendClassName("height-max"),
@@ -27,6 +28,7 @@ function ReadonlyEditorContentApp(props: any) {
   if (!content.trim()) {
     return (
       <EmptyEditorMessage
+      container={props.container}
       copy="No content is available for this file."
       minHeight={minHeight}
       title="No content"
@@ -52,6 +54,7 @@ function ReadonlyEditorDiffApp(props: any) {
   if (props.originalBinary === true || props.modifiedBinary === true) {
     return (
       <EmptyEditorMessage
+      container={props.container}
       copy="Binary files cannot be displayed as text diffs."
       minHeight={minHeight}
       title="Diff unavailable"
@@ -61,6 +64,7 @@ function ReadonlyEditorDiffApp(props: any) {
   if (!originalContent.trim() && !modifiedContent.trim()) {
     return (
       <EmptyEditorMessage
+      container={props.container}
       copy="No diff content is available."
       minHeight={minHeight}
       title="No diff content"

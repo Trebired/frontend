@@ -1,70 +1,73 @@
-import { createLocalTranslator } from "#4fte8m1x62rd";
-import { time } from "#4fte8m1x62rd";
-import type {
-  ContributionTranslator,
-  contribution_day,
-  contribution_summary,
-} from "./types.js";
-import { frontendCssVar } from "#5vbaqj4pirp3";
+import type { ContributionTranslator, contribution_day, contribution_summary } from "./types.js";
 
-const CELL_SIZE = 11;
-const CELL_SPACE = 3;
-const LEFT_PAD = 28;
-const TOP_PAD = 20;
-const ROW_COUNT = 7;
-const MONTH_LABEL_KEYS = [
-  "monthJanuaryShort",
-  "monthFebruaryShort",
-  "monthMarchShort",
-  "monthAprilShort",
-  "monthMayShort",
-  "monthJuneShort",
-  "monthJulyShort",
-  "monthAugustShort",
-  "monthSeptemberShort",
-  "monthOctoberShort",
-  "monthNovemberShort",
-  "monthDecemberShort",
-];
+type HeatmapCell = {
+  column: number;
+  count: number;
+  date: string;
+  label: string;
+  level: number;
+  monthLeft: boolean;
+  monthTop: boolean;
+  row: number;
+};
 
-function parseCalendarDate(date: string) {
-  const normalized = String(date || "")
-  .trim()
-  .split("/")
-  .join("-");
-  const match = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if (!match) return new Date(Number.NaN);
-  const [, year, month, day] = match;
-  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+type HeatmapLabel = { column: number; label: string; row: number; span: number };
+
+type HeatmapSlot = { column: number; row: number };
+
+type HeatmapModel = {
+  cells: HeatmapCell[];
+  columnCount: number;
+  hasContributionData: boolean;
+  hasInvalidContributionPayload: boolean;
+  months: HeatmapLabel[];
+  placeholders: HeatmapSlot[];
+  weekdays: HeatmapLabel[];
+};
+
+const DAY_MS = 86_400_000;
+const WINDOW_DAYS = 365;
+const MIN_MONTH_GAP = 3;
+const LEVEL_THRESHOLDS = [0.25, 0.5, 0.75];
+const MONDAY = Date.UTC(2024, 0, 1);
+
+function parseDay(input: unknown): number {
+  const match = String(input ?? "").trim().replace(/\//gu, "-").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/u);
+  if (!match) return Number.NaN;
+  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
 }
 
-function fallbackContributionWindowEnd() {
-  return new Date();
+function dayKey(time: number): string {
+  return new Date(time).toISOString().slice(0, 10);
 }
 
-function fallbackContributionWindowStart(endDate: Date) {
-  const next = new Date(endDate);
-  next.setUTCDate(next.getUTCDate() - 364);
-  return next;
+function weekdayIndex(time: number): number {
+  return (new Date(time).getUTCDay() + 6) % 7;
 }
 
-function alignContributionStartDate(date: Date) {
-  return date.getUTCDay()
-  ? new Date(date.getTime() - date.getUTCDay() * 86400000)
-  : date;
+function countsByDay(days: contribution_day[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const day of Array.isArray(days) ? days : []) {
+    const time = parseDay(day && day.date);
+    const count = Math.max(0, Math.floor(Number(day && day.count) || 0));
+    if (!Number.isNaN(time) && count > 0) counts.set(dayKey(time), (counts.get(dayKey(time)) ?? 0) + count);
+  }
+  return counts;
 }
 
-function toCalendarDate(date: Date) {
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  return `${year}/${month}/${day}`;
+function dayWindow(data: contribution_summary): { end: number; start: number } {
+  const today = new Date();
+  const parsedEnd = parseDay(data && data.end_date);
+  const end = Number.isNaN(parsedEnd) ? Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) : parsedEnd;
+  const parsedStart = parseDay(data && data.start_date);
+  const start = Number.isNaN(parsedStart) || parsedStart > end ? end - (WINDOW_DAYS - 1) * DAY_MS : parsedStart;
+  return { end, start };
 }
 
-function addUtcDays(date: Date, dayCount: number) {
-  const next = new Date(date);
-  next.setUTCDate(next.getUTCDate() + dayCount);
-  return next;
+function levelFor(count: number, max: number): number {
+  if (count <= 0 || max <= 0) return 0;
+  const ratio = count / max;
+  return 1 + LEVEL_THRESHOLDS.filter((threshold) => ratio > threshold).length;
 }
 
 function contributionCountText(
@@ -74,171 +77,92 @@ function contributionCountText(
   pluralKey: string,
   vars: Record<string, unknown> = {},
 ) {
-  return t(count === 1 ? singularKey : pluralKey, {
-      count: String(count),
-      ...vars,
-  });
+  return t(count === 1 ? singularKey : pluralKey, { count: String(count), ...vars });
 }
 
-function formatDayLabel(
-  date: string,
-  count: number,
-  t: ContributionTranslator,
-) {
-  const normalized = String(date || "")
-  .split("/")
-  .join("-");
-  const absoluteDate = String(
-    time(normalized, "abs_date", { fallback: normalized }) || normalized,
-  );
-  return contributionCountText(
-    t,
-    count,
-    "contributionCommitOnDate",
-    "contributionCommitsOnDate",
-    { date: absoluteDate },
-  );
+function formatter(lang: string | undefined, options: Intl.DateTimeFormatOptions) {
+  try {
+    return new Intl.DateTimeFormat(lang || undefined, { ...options, timeZone: "UTC" });
+  } catch {
+    return new Intl.DateTimeFormat(undefined, { ...options, timeZone: "UTC" });
+  }
 }
 
-function normalizeHeatMapValues(days: contribution_day[]) {
-  return (Array.isArray(days) ? days : [])
-  .map((day) => ({
-        count: Number(day && day.count) || 0,
-        date: String((day && day.date) || "").replace(/-/g, "/"),
-  }))
-  .filter((day) => {
-      if (!day.date || day.count <= 0) return false;
-      return !Number.isNaN(parseCalendarDate(day.date).getTime());
-  });
-}
-
-function heatmap_height() {
-  return TOP_PAD + CELL_SIZE * ROW_COUNT + CELL_SPACE * (ROW_COUNT - 1);
-}
-
-function heatmap_width(columnCount: number) {
-  return (
-    LEFT_PAD +
-      columnCount * CELL_SIZE +
-      Math.max(0, columnCount - 1) * CELL_SPACE
-  );
-}
-
-function heatmap_fill_color(count: number, maxCount: number) {
-  if (count <= 0 || maxCount <= 0) return `var(${frontendCssVar("data-graph-heatmap-empty")}, var(--background-surface-2, transparent))`;
-  const ratio = count / maxCount;
-  if (ratio >= 0.85) return `var(${frontendCssVar("data-graph-heatmap-level4")}, var(${frontendCssVar("focus")}, currentColor))`;
-  if (ratio >= 0.55) return `var(${frontendCssVar("data-graph-heatmap-level3")}, var(${frontendCssVar("focus")}, currentColor))`;
-  if (ratio >= 0.25) return `var(${frontendCssVar("data-graph-heatmap-level2")}, var(${frontendCssVar("focus")}, currentColor))`;
-  return `var(${frontendCssVar("data-graph-heatmap-level1")}, var(${frontendCssVar("focus")}, currentColor))`;
-}
-
-function buildMonthLabels(
-  alignedStartDate: Date,
-  startDate: Date,
-  endDate: Date,
-  columnCount: number,
-  t: ContributionTranslator,
-) {
-  const labels: Array<{key:string;label:string;x:number}> = [];
-  let previousMonth = -1;
-  for (let column = 0; column < columnCount; column += 1) {
-    let firstVisibleDate: Date | null = null;
-    for (let row = 0; row < ROW_COUNT; row += 1) {
-      const currentDate = addUtcDays(
-        alignedStartDate,
-        column * ROW_COUNT + row,
-      );
-      if (
-        currentDate.getTime() < startDate.getTime() ||
-          currentDate.getTime() > endDate.getTime()
-      )
-      continue;
-      firstVisibleDate = currentDate;
-      break;
+function monthLabels(start: number, end: number, gridStart: number, lang?: string): HeatmapLabel[] {
+  const name = formatter(lang, { month: "short" });
+  const labels: HeatmapLabel[] = [];
+  const lastColumn = Math.floor((end - gridStart) / DAY_MS / 7);
+  for (let time = start; time <= end; time += DAY_MS) {
+    const date = new Date(time);
+    if (date.getUTCDate() !== 1 && time !== start) continue;
+    const firstFullWeek = time !== start && weekdayIndex(time) > 0 ? 1 : 0;
+    const column = Math.floor((time - gridStart) / DAY_MS / 7) + firstFullWeek;
+    if (column > lastColumn) continue;
+    const previous = labels[labels.length - 1];
+    if (previous && column - previous.column < MIN_MONTH_GAP) {
+      if (time === start || date.getUTCDate() !== 1) continue;
+      labels.pop();
     }
-    if (!firstVisibleDate) continue;
-    const month = firstVisibleDate.getUTCMonth();
-    if (month === previousMonth && firstVisibleDate.getUTCDate() > 7) continue;
-    previousMonth = month;
-    labels.push({
-        key: `${firstVisibleDate.getUTCFullYear()}-${month}-${column}`,
-        label: MONTH_LABEL_KEYS[month] ? t(MONTH_LABEL_KEYS[month]) : "",
-        x: LEFT_PAD + column * (CELL_SIZE + CELL_SPACE),
-    });
+    labels.push({ column, label: name.format(date), row: 0, span: 1 });
   }
   return labels;
 }
 
-function week_label_y(rowIndex: number) {
-  return TOP_PAD + rowIndex * (CELL_SIZE + CELL_SPACE) + CELL_SIZE - 2;
+function withSpans(labels: HeatmapLabel[], columnCount: number): HeatmapLabel[] {
+  return labels.map((label, index) => ({ ...label, span: (labels[index + 1]?.column ?? columnCount) - label.column }));
 }
 
-function buildContributionGraphModel(
-  data: contribution_summary,
-  t: ContributionTranslator = createLocalTranslator(import.meta.url, undefined),
-) {
-  const parsedEndDate = parseCalendarDate(data.end_date);
-  const endDate = Number.isNaN(parsedEndDate.getTime())
-  ? fallbackContributionWindowEnd()
-  : parsedEndDate;
-  const parsedStartDate = parseCalendarDate(data.start_date);
-  const startDate = Number.isNaN(parsedStartDate.getTime())
-  ? fallbackContributionWindowStart(endDate)
-  : parsedStartDate;
-  const normalizedDays = normalizeHeatMapValues(data.days);
-  const hasContributionTotals = Number(data.total_commits) > 0;
-  const hasContributionData =
-  normalizedDays.length > 0 && hasContributionTotals;
-  const hasInvalidContributionPayload =
-  hasContributionTotals && normalizedDays.length === 0;
-  const alignedStartDate = alignContributionStartDate(startDate);
-  const dayCount = Math.max(
-    1,
-    Math.floor((endDate.getTime() - alignedStartDate.getTime()) / 86400000) + 1,
-  );
-  const columnCount = Math.max(1, Math.ceil(dayCount / ROW_COUNT));
-  const countByDate = new Map<string, number>();
-  normalizedDays.forEach((day) => countByDate.set(day.date, day.count));
-  const maxCount = normalizedDays.reduce(
-    (highest, day) => Math.max(highest, day.count),
-    0,
-  );
-  const monthLabels = buildMonthLabels(
-    alignedStartDate,
-    startDate,
-    endDate,
-    columnCount,
-    t,
-  );
+function sameMonth(a: number, b: number): boolean {
+  return new Date(a).getUTCMonth() === new Date(b).getUTCMonth();
+}
+
+function placeholderSlots(start: number, end: number, gridStart: number): HeatmapSlot[] {
+  const slots: HeatmapSlot[] = [];
+  for (let row = 0; row < weekdayIndex(start); row += 1) slots.push({ column: 0, row });
+  const lastColumn = Math.floor((end - gridStart) / DAY_MS / 7);
+  for (let row = weekdayIndex(end) + 1; row < 7; row += 1) slots.push({ column: lastColumn, row });
+  return slots;
+}
+
+function weekdayLabels(lang?: string): HeatmapLabel[] {
+  const name = formatter(lang, { weekday: "short" });
+  return [0, 1, 2, 3, 4, 5, 6].map((row) => ({ column: 0, label: name.format(new Date(MONDAY + row * DAY_MS)), row, span: 1 }));
+}
+
+function buildContributionGraphModel(data: contribution_summary, t: ContributionTranslator, lang?: string): HeatmapModel {
+  const counts = countsByDay(data && data.days);
+  const { end, start } = dayWindow(data);
+  const gridStart = start - weekdayIndex(start) * DAY_MS;
+  const max = Math.max(0, ...counts.values());
+  const dateName = formatter(lang, { dateStyle: "medium" });
+  const cells: HeatmapCell[] = [];
+  for (let time = start; time <= end; time += DAY_MS) {
+    const key = dayKey(time);
+    const count = counts.get(key) ?? 0;
+    const date = dateName.format(new Date(time));
+    cells.push({
+        column: Math.floor((time - gridStart) / DAY_MS / 7),
+        count,
+        date: key,
+        label: contributionCountText(t, count, "contributionCommitOnDate", "contributionCommitsOnDate", { date }),
+        level: levelFor(count, max),
+        monthLeft: time - 7 * DAY_MS >= start && !sameMonth(time, time - 7 * DAY_MS),
+        monthTop: weekdayIndex(time) > 0 && time - DAY_MS >= start && !sameMonth(time, time - DAY_MS),
+        row: weekdayIndex(time),
+    });
+  }
+  const hasDays = Array.isArray(data && data.days) && data.days.length > 0;
+  const columnCount = cells.length ? cells[cells.length - 1]!.column + 1 : 0;
   return {
-    alignedStartDate,
+    cells,
     columnCount,
-    countByDate,
-    endDate,
-    hasContributionData,
-    hasInvalidContributionPayload,
-    heatMapHeight: heatmap_height(),
-    heatmapWidth: heatmap_width(columnCount),
-    maxCount,
-    monthLabels,
-    normalizedDays,
-    parsedEndDate,
-    parsedStartDate,
+    hasContributionData: counts.size > 0,
+    hasInvalidContributionPayload: hasDays && counts.size === 0 && Number(data && data.total_commits) > 0,
+    months: withSpans(monthLabels(start, end, gridStart, lang), columnCount),
+    placeholders: placeholderSlots(start, end, gridStart),
+    weekdays: weekdayLabels(lang),
   };
 }
 
-export {
-  CELL_SIZE,
-  CELL_SPACE,
-  LEFT_PAD,
-  ROW_COUNT,
-  TOP_PAD,
-  addUtcDays,
-  buildContributionGraphModel,
-  contributionCountText,
-  formatDayLabel,
-  heatmap_fill_color,
-  toCalendarDate,
-  week_label_y,
-};
+export { buildContributionGraphModel, contributionCountText };
+export type { HeatmapCell, HeatmapLabel, HeatmapModel, HeatmapSlot };

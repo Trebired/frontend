@@ -1,15 +1,15 @@
 type FrontendCmsConfig = {
-  contentDir?: string;
   editorOrigins?: readonly string[];
   enabled?: boolean;
   mediaBase?: string;
+  site?: string;
 };
 
 type NormalizedFrontendCmsConfig = {
-  contentDir: string;
   editorOrigins: string[];
   enabled: boolean;
   mediaBase: string;
+  site: string;
 };
 
 export type { FrontendCmsConfig, NormalizedFrontendCmsConfig };

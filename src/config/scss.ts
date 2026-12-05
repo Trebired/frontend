@@ -23,6 +23,7 @@ import {
 } from "./palette.js";
 import { renderScalesCss } from "./scales-css.js";
 import { renderTitlesCss } from "./titles.js";
+import { CODE_TOKEN_PALETTE, CODE_TOKEN_TYPES } from "#5b816y0kpw9v";
 import { renderButtonVariantRules } from "./tones.js";
 import { flattenThemeTokens } from "./theme.js";
 import { componentTokenValue } from "./flash-glyphs.js";
@@ -160,6 +161,11 @@ function rootDeclarations(config: NormalizedFrontendConfig): string[] {
   ];
 }
 
+function codeTokenDeclarations(prefix: string, scheme: string): string[] {
+  const palette = CODE_TOKEN_PALETTE[scheme === "dark" ? "dark" : "light"];
+  return CODE_TOKEN_TYPES.map((type) => `  --${prefix}-code-token-${type}: ${palette[type]};`);
+}
+
 function modeDeclarations(
   config: NormalizedFrontendConfig,
   mode: NormalizedFrontendThemeMode,
@@ -168,6 +174,7 @@ function modeDeclarations(
   return [
     ...tokenDeclarations(config.prefix, mode.tokens),
     ...(paletteMode ? paletteModeScaleDeclarations(paletteMode) : []),
+    ...codeTokenDeclarations(config.prefix, mode.scheme),
   ];
 }
 
@@ -298,6 +305,7 @@ function generateFrontendScss(
     ...renderFontsCss(config.assets.fonts),
     ...renderFlagRules(config.assets.flags),
     packageStyleLoad("styles/tokens.scss"),
+    ...renderContainerClassRules(config),
     packageStyleLoad("styles/utils.scss"),
     ...renderSystemImports(config),
     ...renderScrollBehaviorCss(config),
@@ -314,7 +322,6 @@ function generateFrontendScss(
         textSteps: config.design.scales.textSize,
     }),
     ...renderOutlineSelectionRule(config),
-    ...renderContainerClassRules(config),
     config.css,
   ];
   assertGeneratedVariablesResolve(config.prefix, lines);

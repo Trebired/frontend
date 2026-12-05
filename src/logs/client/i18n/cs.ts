@@ -1,6 +1,8 @@
 import { defineMessages } from "#aq4qe9opqpbm";
 
 export default defineMessages({
+    allInstances: "Všechny instance",
+    instance: "Instance {{index}}",
     addMarker: "Přidat značku",
     clickOpenDetails: "Kliknutím otevřete podrobnosti",
     connectingLogs: "Připojuji logy...",

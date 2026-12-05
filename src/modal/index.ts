@@ -41,6 +41,7 @@ const modalStack: ModalEntry[] = [];
 const triggerBindings = new WeakMap<HTMLElement, ()=>void>();
 const closeCounts = new WeakMap<HTMLElement, number>();
 let listenersInstalled = false;
+let hashListenerInstalled = false;
 let releaseScrollLock: (() => void) | null = null;
 let pressTarget: Element | null = null;
 
@@ -200,6 +201,7 @@ function closeModal(modalOrSelector?: HTMLElement | string | null) {
   if (restoreTarget?.isConnected) {
     focusProgrammatically(restoreTarget, { preventScroll: true });
   }
+  clearModalHash(modal);
   dispatchModalEvent(modal, frontendEventName("modal-close"), { trigger: entry.trigger });
   return true;
 }
@@ -228,11 +230,37 @@ function bindModalTrigger(trigger: HTMLElement | null, root: BindRoot = document
   return modal;
 }
 
+function modalForHash(hash: string) {
+  const id = String(hash || "").replace(/^#/u, "");
+  const target = id ? document.getElementById(id) : null;
+  return target instanceof HTMLElement && target.matches(MODAL_SELECTOR) ? target : null;
+}
+
+function openHashModal(hash: string = typeof window === "undefined" ? "" : window.location.hash) {
+  const modal = typeof document === "undefined" ? null : modalForHash(hash);
+  if (!modal) return false;
+  openModal(modal);
+  return true;
+}
+
+function clearModalHash(modal: HTMLElement) {
+  if (!modal.id || window.location.hash !== `#${modal.id}`) return;
+  history.replaceState(history.state, "", `${window.location.pathname}${window.location.search}`);
+}
+
+function installHashListener() {
+  if (hashListenerInstalled || typeof window === "undefined") return;
+  hashListenerInstalled = true;
+  window.addEventListener("hashchange", () => openHashModal());
+}
+
 function bindModals(root: BindRoot = document) {
   queryAll<HTMLElement>(root, MODAL_SELECTOR).forEach(prepareModal);
   queryAll<HTMLElement>(root, MODAL_TRIGGER_SELECTOR).forEach((trigger) => {
       bindModalTrigger(trigger, root);
   });
+  installHashListener();
+  openHashModal();
 }
 
 function installModalListeners() {
@@ -312,6 +340,7 @@ export {
   closeModal,
   createModal,
   modalCloseCount,
+  openHashModal,
   openModal,
   prepareModal,
 };

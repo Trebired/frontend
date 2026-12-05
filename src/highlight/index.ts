@@ -1,4 +1,4 @@
-import { frontendCssVar, frontendDataAttr, frontendEventName } from "#5vbaqj4pirp3";
+import { frontendCssVar, frontendDataAttr, frontendDataSelector, frontendEventName } from "#5vbaqj4pirp3";
 
 type HighlightOptions = {
   duration?: number;
@@ -8,6 +8,7 @@ type HighlightOptions = {
 type ActiveHighlight = {
   frame: number;
   ring: HTMLElement;
+  target: HTMLElement;
   timer: ReturnType<typeof setTimeout>;
 };
 
@@ -39,16 +40,16 @@ function highlightTargetOf(trigger: Element | null | undefined) {
   return trigger ? normalizeHighlightId(trigger.getAttribute(HIGHLIGHT_ATTR)) : "";
 }
 
-function prefersReducedMotion() {
-  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 function clearHighlight() {
   if (!active) return;
   cancelAnimationFrame(active.frame);
   clearTimeout(active.timer);
   active.ring.remove();
   active = null;
+}
+
+function activeHighlightTarget(): HTMLElement | null {
+  return active && active.target.isConnected ? active.target : null;
 }
 
 function cancelPendingHighlight() {
@@ -70,9 +71,20 @@ function isOutsideViewport(target: HTMLElement) {
   return rect.top < VIEWPORT_MARGIN_PX || rect.bottom > height - VIEWPORT_MARGIN_PX;
 }
 
+function isClippedByScroller(target: HTMLElement) {
+  const rect = target.getBoundingClientRect();
+  for (let node = target.parentElement; node && node !== document.body; node = node.parentElement) {
+    const overflowY = getComputedStyle(node).overflowY;
+    if (overflowY !== "auto" && overflowY !== "scroll") continue;
+    const box = node.getBoundingClientRect();
+    if (rect.top < box.top || rect.bottom > box.bottom) return true;
+  }
+  return false;
+}
+
 function scrollToTarget(target: HTMLElement) {
-  if (!isOutsideViewport(target)) return;
-  target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+  if (!isOutsideViewport(target) && !isClippedByScroller(target)) return;
+  target.scrollIntoView({ behavior: "auto", block: "center" });
 }
 
 function ringRadius(target: HTMLElement) {
@@ -88,8 +100,15 @@ function placeRing(ring: HTMLElement, target: HTMLElement) {
   ring.style.height = `${rect.height + RING_GAP_PX * 2}px`;
 }
 
+function ringLayer(target: HTMLElement) {
+  const modal = target.closest(frontendDataSelector("modal"));
+  const zIndex = modal ? Number.parseInt(getComputedStyle(modal).zIndex, 10) : Number.NaN;
+  return Number.isFinite(zIndex) ? String(zIndex + 1) : "";
+}
+
 function createRing(target: HTMLElement, duration: number) {
   const ring = document.createElement("div");
+  ring.style.zIndex = ringLayer(target);
   ring.setAttribute(HIGHLIGHT_RING_ATTR, "");
   ring.setAttribute("aria-hidden", "true");
   ring.style.setProperty(HIGHLIGHT_DURATION_VAR, `${duration}ms`);
@@ -99,27 +118,32 @@ function createRing(target: HTMLElement, duration: number) {
   return ring;
 }
 
-function followTarget(target: HTMLElement) {
+function followTarget(id: string, target: HTMLElement, scroll: boolean) {
   if (!active) return;
-  if (!target.isConnected) {
+  const current = document.getElementById(id) || (target.isConnected ? target : null);
+  if (!current) {
     clearHighlight();
     return;
   }
-  placeRing(active.ring, target);
-  active.frame = requestAnimationFrame(() => followTarget(target));
+  active.target = current;
+  if (scroll) scrollToTarget(current);
+  placeRing(active.ring, current);
+  active.frame = requestAnimationFrame(() => followTarget(id, current, scroll));
 }
 
 function highlightElement(id: unknown, options: HighlightOptions = {}) {
   if (typeof document === "undefined") return false;
-  const target = document.getElementById(normalizeHighlightId(id));
+  const value = normalizeHighlightId(id);
+  const target = document.getElementById(value);
   if (!target) return false;
   clearHighlight();
   bindNavigationClear();
-  if (options.scroll !== false) scrollToTarget(target);
+  const scroll = options.scroll !== false;
+  if (scroll) scrollToTarget(target);
   const duration = Math.max(200, Number(options.duration) || DEFAULT_DURATION_MS);
   const ring = createRing(target, duration);
-  active = { frame: 0, ring, timer: setTimeout(clearHighlight, duration) };
-  active.frame = requestAnimationFrame(() => followTarget(target));
+  active = { frame: 0, ring, target, timer: setTimeout(clearHighlight, duration) };
+  active.frame = requestAnimationFrame(() => followTarget(value, target, scroll));
   return true;
 }
 
@@ -189,6 +213,7 @@ export type { HighlightOptions };
 export {
   HIGHLIGHT_ATTR,
   HIGHLIGHT_RING_ATTR,
+  activeHighlightTarget,
   applyQueuedHighlight,
   clearHighlight,
   highlightAttrs,

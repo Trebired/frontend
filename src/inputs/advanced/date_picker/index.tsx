@@ -1,3 +1,4 @@
+import { snapToDevicePixel } from "#er0dlx1gtbzh";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { createLocalTranslator } from "#dqy2d22qyujv";
@@ -86,8 +87,8 @@ function placePanel(state: PickerState) {
   const below = rect.bottom + PANEL_GAP;
   const top = below + height > window.innerHeight && rect.top - PANEL_GAP - height > 0 ? rect.top - PANEL_GAP - height : below;
   const left = Math.max(PANEL_GAP, Math.min(rect.left, window.innerWidth - width - PANEL_GAP));
-  element.style.top = `${Math.round(top)}px`;
-  element.style.left = `${Math.round(left)}px`;
+  element.style.top = `${snapToDevicePixel(top)}px`;
+  element.style.left = `${snapToDevicePixel(left)}px`;
 }
 
 function usePanelPlacement(state: PickerState) {

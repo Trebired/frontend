@@ -98,60 +98,41 @@ $tabs-pane-animation-easing: var(#{ns.css-var("ui-tabs-motion-easing")}, cubic-b
   min-width: 0;
 }
 
-#{ns.data("tabs-panels")}
+#{ns.data("tabs-root")} {
+  anchor-scope: #{ns.css-var("tabs-selected-anchor")};
+}
 
-> #{ns.data("tab-panel")}
-
-> #{ns.data("tabs-root")}#{ns.data("tabs-hoist-family", "true")}
-
-> #{ns.data("tabs-family")} {
-  display: none;
+#{ns.data("tabs-root")} #{ns.data("tab-button")}[aria-selected="true"] {
+  anchor-name: #{ns.css-var("tabs-selected-anchor")};
 }
 
 #{ns.class("tabs-nested-indicator-row")} {
-  position: relative;
-  width: 100%;
-  height: 16px;
+  display: none;
+  height: 8px;
+}
 
-  &#{ns.data("state", "inactive")} {
-    opacity: 0;
-  }
+:has(
+  > #{ns.data("tabs-pane")}:not([hidden]) > #{ns.data("tabs-root")}:not(#{ns.data("picker")}),
 
-  &#{ns.data("state", "active")} {
-    opacity: 1;
-  }
+  > #{ns.data("tabs-pane")}:not([hidden]) > :first-child > #{ns.data("tabs-root")}:first-child:not(#{ns.data("picker")})
+)
+
+> #{ns.data("tabs-root")}
+
+#{ns.class("tabs-nested-indicator-row")} {
+  display: block;
 }
 
 #{ns.class("tabs-nested-indicator-icon")} {
   position: absolute;
-  left: var(--tabs-nested-indicator-left, 50%);
-  top: 50%;
+  position-anchor: #{ns.css-var("tabs-selected-anchor")};
+  left: anchor(center);
   color: var(#{ns.css-var("ui-tabs-nested-indicator-color")}, var(#{ns.css-var("text-muted")}, currentColor));
   font-size: 20px;
-  line-height: 1;
-  transform: translate(-50%, -50%);
+  line-height: 8px;
+  translate: -50% -6px;
   pointer-events: none;
-}
-
-#{ns.class("tabs-nested-indicator-row")}#{ns.data("state", "inactive")} #{ns.class("tabs-nested-indicator-icon")} {
-  opacity: 0;
-  transform: translate(-50%, calc(-50% - 4px));
-}
-
-#{ns.class("tabs-nested-indicator-row")}#{ns.data("state", "active")} #{ns.class("tabs-nested-indicator-icon")} {
-  opacity: 1;
-  transform: translate(-50%, -50%);
-}
-
-#{ns.data("tabs-ready", "true")} #{ns.class("tabs-nested-indicator-row")} {
-  transition: opacity $tabs-pane-animation-ms $tabs-pane-animation-easing;
-}
-
-#{ns.data("tabs-ready", "true")} #{ns.class("tabs-nested-indicator-icon")} {
-  transition:
-  left $tabs-pane-animation-ms $tabs-pane-animation-easing,
-  opacity $tabs-pane-animation-ms $tabs-pane-animation-easing,
-  transform $tabs-pane-animation-ms $tabs-pane-animation-easing;
+  transition: left $tabs-pane-animation-ms $tabs-pane-animation-easing;
 }
 
 @media (max-width: 640px) {

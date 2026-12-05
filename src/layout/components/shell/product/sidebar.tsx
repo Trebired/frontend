@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import { classNames } from "#ndsvdqv80epr";
-import { Card } from "#4woymc9xhupl";
+import { Container } from "#4woymc9xhupl";
 import { button } from "#6hfutrhvm6x6";
 import { Icon } from "#lbkpzw8nphru";
 import { locale_switcher } from "#wvgfyq72vfgf";
@@ -50,18 +50,19 @@ function ProductShellSidebarFooter(props: ProductShellSidebarFooterProps) {
 }
 
 function ProductShellSidebarControls(props: ProductShellSidebarControlsProps) {
-  const { about, className, language, minimize, theme, ...rest } = props;
+  const { about, className, container, language, minimize, theme, ...rest } = props;
   return (
-    <Card
+    <Container
     {...rest}
     className={classNames(frontendClassName("product-shell-sidebar-controls"), className)}
+    name={container}
     {...frontendDataAttrs({ "dense": "" })}
     >
     {minimize}
     {theme}
     {language}
     {about}
-    </Card>
+    </Container>
   );
 }
 

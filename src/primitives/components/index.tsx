@@ -1,9 +1,11 @@
+export * from "./badge.js";
 export * from "./card/body.js";
 export * from "./card/parts.js";
 export * from "./classes.js";
 export * from "./controls.js";
 export * from "./display.js";
 export * from "./key_value.js";
+export * from "./email.js";
 export * from "./link.js";
 export * from "./marquee.js";
 export * from "./number.js";
@@ -37,5 +39,5 @@ export type {
   masonry_props,
   primitive_action_form_props,
   primitive_button_props,
-  primitive_card_props,
+  primitive_container_props,
 } from "./types.js";

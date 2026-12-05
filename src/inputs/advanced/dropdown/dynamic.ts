@@ -1,3 +1,4 @@
+import { snapToDevicePixel } from "#er0dlx1gtbzh";
 import { portalElement, promoteZIndex } from "#ccvonx3uhbte";
 import { bindTooltip } from "#yf1o70q7eshd";
 import { closeAll } from "./static/position.js";
@@ -49,8 +50,8 @@ function getActiveDynamicWrap() {
 function positionWrap(wrap, anchor) {
   const rect = anchor.getBoundingClientRect();
   wrap.style.position = "fixed";
-  wrap.style.left = rect.left + "px";
-  wrap.style.top = rect.bottom + 4 + "px";
+  wrap.style.left = snapToDevicePixel(rect.left) + "px";
+  wrap.style.top = snapToDevicePixel(rect.bottom + 4) + "px";
   wrap.style.minWidth = Math.max(rect.width, 140) + "px";
 }
 

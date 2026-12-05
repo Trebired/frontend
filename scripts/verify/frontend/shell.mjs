@@ -102,7 +102,17 @@ async function verifyRedirectUpdatesAddress(context) {
   assert.equal(window.location.pathname, "/", "the address bar must follow a server redirect");
 }
 
+async function verifySoftRedirectFormStaysAForm(context) {
+  const spa = await context.importDist("spa");
+  document.body.innerHTML = '<form id="filters" data-tbf-soft-redirect method="get" action="/mail"><input name="q"></form>';
+  spa.bindSoftRedirectLinks(document);
+  const form = document.getElementById("filters");
+  assert.equal(form.hasAttribute("role"), false, "a soft redirect form is not turned into a link");
+  assert.equal(form.hasAttribute("tabindex"), false, "a soft redirect form is not focusable as a whole");
+}
+
 async function verifyLiveShell(context) {
+  await verifySoftRedirectFormStaysAForm(context);
   await verifySoftLoginSyncsShell(context);
   await verifySoftNavigationClosesOverlays(context);
   await verifyRedirectUpdatesAddress(context);

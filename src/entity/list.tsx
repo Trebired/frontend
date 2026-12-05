@@ -1,6 +1,6 @@
 import { frontendDataAttr } from "#5vbaqj4pirp3";
 import { createElement, Fragment, type ReactNode } from "react";
-import { Stack, Text, card } from "#hzrmwbvgt2ax";
+import { Stack, Text, container } from "#hzrmwbvgt2ax";
 import search, { search_panel } from "#xkgew618b00p";
 import { toText as text } from "#ndsvdqv80epr";
 import { Title } from "#7ly3b59upz0n";
@@ -12,6 +12,7 @@ type EntityListLive = {
 };
 
 type EntityListProps<T> = {
+  container?: string;
   description?: ReactNode;
   emptyText?: ReactNode;
   familyKey: string;
@@ -48,8 +49,9 @@ function listHeader<T>(props: EntityListProps<T>) {
 }
 
 function listCard<T>(props: EntityListProps<T>) {
-  return card({
+  return container({
       gap: "sm",
+      name: props.container,
       children: (
         <>
         {listHeader(props)}
@@ -74,6 +76,7 @@ function listBody<T>(props: EntityListProps<T>, familyKey: string, anchorId: str
   return (
     <>
     {search({
+          container: props.container,
           familyKey,
           filters: props.filters,
           placeholder: props.placeholder,

@@ -1,4 +1,4 @@
-import { assertPlainObject, invalidConfig } from "./shared.js";
+import { assertPlainObject, invalidConfig, requiredText as text } from "./shared.js";
 
 import type {
   NormalizedFrontendLink,
@@ -23,11 +23,6 @@ function assertFields(source: Record<string, unknown>, fields: string[], pathLab
   for (const key of Object.keys(source)) {
     if (!fields.includes(key)) throw invalidConfig(`${pathLabel}.${key} is not supported`);
   }
-}
-
-function text(value: unknown, pathLabel: string): string {
-  if (typeof value !== "string" || !value.trim()) throw invalidConfig(`${pathLabel} must be a non-empty string`);
-  return value.trim();
 }
 
 function keys(value: unknown, known: Record<string, unknown>, pathLabel: string, kind: string): string[] {

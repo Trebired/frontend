@@ -90,43 +90,17 @@ async function verifyContainers(context) {
     "a declaration carries one value",
   );
 
-  const claimed = generate({
-      "card-03": {
-        on: { ":hover": { background: "grey" } },
-        roles: ["log-line"],
-        style: { display: "flex" },
-        variants: { quiet: { style: { opacity: "0.6" } } },
-      },
-  });
-  assert.match(
-    claimed,
-    /:where\(\.tbfm-card-03, \[data-tbf-container~="log-line"\]\) \{\n {2}display: flex;/u,
-    "a container that claims a role styles the package's elements carrying that role, at no specificity",
-  );
-  assert.match(
-    claimed,
-    /:where\(\.tbfm-card-03, \[data-tbf-container~="log-line"\]\):hover \{/u,
-    "its states apply to the role too",
-  );
-  assert.match(
-    claimed,
-    /:where\(\.tbfm-card-03--quiet, \[data-tbf-container~="log-line"\]\[data-tbf-variant~="quiet"\]\) \{/u,
-    "and a variant matches the role's variant attribute",
-  );
   assert.throws(
-    () => generate({ card: { roles: ["sidebar"] } }),
-    /unknown role/u,
-    "a role is one the package renders",
+    () => generate({ card: { roles: ["card"], style: { display: "flex" } } }),
+    /\.roles is not a container field/u,
+    "a container claims nothing in the package: there are no roles",
   );
-  assert.throws(
-    () => generate({ card: { roles: ["card"] }, panel: { roles: ["card"] } }),
-    /already claimed by containers\.card/u,
-    "one container answers for a role",
-  );
-  assert.throws(
-    () => generate({ card: { parts: { head: { roles: ["card"] } } } }),
-    /may only be declared on a container itself/u,
-    "a part cannot claim a role",
+  const plain = generate({ "card-02": { style: { display: "flex" } } });
+  assert.ok(!plain.includes("data-tbf-container"), "no rule reaches for a package role attribute");
+  assert.ok(!/:where\(\.tbfm-/u.test(plain), "a container is an ordinary class, not a zero specificity claim");
+  assert.ok(
+    plain.indexOf(".tbfm-card-02 {") < plain.indexOf("styles/utils.scss"),
+    "container rules come before the package utilities, so a call's own utility classes win over the container",
   );
 }
 

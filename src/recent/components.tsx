@@ -1,5 +1,5 @@
 import { normalizeLocale } from "#2d8f076g07hg";
-import { frontendClassNames, frontendDataAttrs } from "#5vbaqj4pirp3";
+import { frontendClassNames, frontendContainerClassName, frontendDataAttrs } from "#5vbaqj4pirp3";
 import { useCurrentUrl } from "#pwuc6i9ku53k";
 import { LiveRegion } from "#i6fiia6z4x10";
 import { time_counter } from "#g6zyfm1o41em";
@@ -13,6 +13,7 @@ type RecentPagesLive = {
 
 type RecentPagesProps = {
   emptyText?: string;
+  itemContainer?: string;
   lang?: string;
   live?: RecentPagesLive;
   max?: number;
@@ -24,10 +25,14 @@ const EMPTY_TEXT: Record<string, string> = {
   en: "Nothing visited yet.",
 };
 
-function RecentPageRow(props: { page: RecentPage }) {
+function RecentPageRow(props: { container?: string; page: RecentPage }) {
   const age = time_counter({ alwaysRender: true, live: true, start: props.page.visitedAt });
   return (
-    <a href={props.page.href} {...frontendDataAttrs({ container: "card-row", "soft-redirect": "" })}>
+    <a
+    className={frontendContainerClassName(props.container) || undefined}
+    href={props.page.href}
+    {...frontendDataAttrs({ "soft-redirect": "" })}
+    >
     <div className={frontendClassNames("inline-row", "gap-xs", "card-body")}>
     <div className={frontendClassNames("column", "gap-xs")}>
     <span className={frontendClassNames("text-break")}>{props.page.title}</span>
@@ -48,7 +53,7 @@ function RecentPages(props: RecentPagesProps) {
   const pages = normalizeRecentPages(props.pages).filter((page) => page.href !== here).slice(0, Math.max(1, props.max || 5));
   const emptyText = props.emptyText || EMPTY_TEXT[normalizeLocale(props.lang)] || EMPTY_TEXT.en;
   const rows = pages.length
-  ? pages.map((page) => <RecentPageRow key={page.href} page={page} />)
+  ? pages.map((page) => <RecentPageRow container={props.itemContainer} key={page.href} page={page} />)
   : <p className={frontendClassNames("text-muted")}>{emptyText}</p>;
   const attrs = { className: frontendClassNames("column", "gap-xs"), ...frontendDataAttrs({ "recent-pages": "" }) };
   if (!props.live) return <div {...attrs}>{rows}</div>;

@@ -1,12 +1,20 @@
 import { createElement, type ReactNode } from "react";
 import { appendClassName, joinClassNames } from "#6mupcizo1mwq";
 import { objectRecord as objectProps } from "#ndsvdqv80epr";
-import { frontendClassName, frontendClassNames, frontendDataAttr, frontendDataAttrs } from "#5vbaqj4pirp3";
+import {
+  frontendClassName,
+  frontendClassNames,
+  frontendContainerClassName,
+  frontendDataAttr,
+  frontendDataAttrs,
+} from "#5vbaqj4pirp3";
+import { tokenizeCode } from "#5b816y0kpw9v";
 
 type CodeBlockProps = {
   children?: ReactNode;
   className?: string;
   codeClassName?: string;
+  container?: string;
   codeProps?: Record<string, unknown>;
   id?: string;
   language?: string;
@@ -23,10 +31,21 @@ type CodeTextProps = {
   [key: string]: unknown;
 };
 
+function highlightedContent(content: ReactNode, language: unknown) {
+  if (typeof content !== "string" || !content) return null;
+  const tokens = tokenizeCode(content, language);
+  if (!tokens) return null;
+  return tokens.map((token, index) => (token.type
+      ? <span key={index} {...frontendDataAttrs({ "code-token": token.type })}>{token.text}</span>
+      : token.text));
+}
+
 function code_block(props: CodeBlockProps) {
   const scroll = props.scroll !== false;
   const wrap = props.wrap === true;
-  const content = props.value != null ? props.value : props.children;
+  const raw = props.value != null ? props.value : props.children;
+  const highlighted = highlightedContent(raw, props.language);
+  const content = highlighted || raw;
   const preProps = objectProps(props.preProps);
   const codeProps = objectProps(props.codeProps);
   return createElement(
@@ -34,15 +53,17 @@ function code_block(props: CodeBlockProps) {
     {
       [frontendDataAttr("code-block")]: "",
       [frontendDataAttr("code-lang")]: props.language || undefined,
+      [frontendDataAttr("code-rendered")]: highlighted ? "1" : undefined,
       style: { display: "contents" },
     },
     <pre
     className={joinClassNames(
+        frontendContainerClassName(props.container),
         frontendClassNames("code-block", "padding-xs", "bg-canvas"),
         scroll ? frontendClassNames("scroll", "scroll-min") : "",
         props.className,
     )}
-    {...frontendDataAttrs({ "code": "", container: "card" })}
+    {...frontendDataAttrs({ "code": "" })}
     {...preProps}
     >
     <code

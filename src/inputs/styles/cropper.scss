@@ -11,21 +11,6 @@
   gap: var(#{ns.css-var("ui-upload-cropper-root-gap")}, var(#{ns.css-var("gap-md")}, 12px));
 }
 
-#{ns.element-class("upload-crop", "header")} {
-  display: grid;
-  gap: var(#{ns.css-var("ui-upload-cropper-header-gap")}, var(#{ns.css-var("gap-xs")}, 4px));
-}
-
-#{ns.element-class("upload-crop", "title")},
-
-#{ns.element-class("upload-crop", "description")} {
-  margin: 0;
-}
-
-#{ns.element-class("upload-crop", "description")} {
-  color: var(#{ns.css-var("ui-upload-cropper-description-color")}, var(#{ns.css-var("text-muted")}, #000));
-}
-
 #{ns.element-class("upload-crop", "stage")} {
   position: relative;
   height: var(#{ns.css-var("ui-upload-cropper-stage-height")}, min(62vh, 640px));
@@ -36,7 +21,7 @@
     var(#{ns.css-var("border-width")}, 1px) solid var(#{ns.css-var("border")}, #000)
   );
   border-radius: var(#{ns.css-var("ui-upload-cropper-stage-radius")}, var(#{ns.css-var("radius")}, 0));
-  background: var(#{ns.css-var("ui-upload-cropper-stage-bg")}, var(#{ns.css-var("surface-muted")}, #fff));
+  background: var(#{ns.css-var("canvas-bg")}, var(--dot-grid));
   #{ns.css-var("upload-cropper-guide-horizontal")}: linear-gradient(
     to bottom,
     var(#{ns.css-var("ui-upload-cropper-stage-line-contrast-color")}, #000) 0,
@@ -66,7 +51,8 @@
 
 #{ns.element-class("upload-crop", "actions")} {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: var(#{ns.css-var("ui-upload-cropper-actions-gap")}, var(#{ns.css-var("gap-sm")}, 8px));
 }
 
@@ -87,24 +73,6 @@
 
   #{ns.element-class("upload-crop", "actions")} {
     flex-direction: column;
+    align-items: stretch;
   }
-}
-
-#{ns.element-class("upload-crop", "hint")} {
-  margin: 0;
-  color: var(#{ns.css-var("text-muted")}, currentColor);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
-#{ns.element-class("upload-crop", "fields")} {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
-  gap: var(--space-xs, 0.5rem);
-}
-
-#{ns.element-class("upload-crop", "field")} {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs, 0.25rem);
 }

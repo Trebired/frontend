@@ -5,7 +5,12 @@ import { DEFAULT_PRIMITIVE_COMPONENTS_CONFIG } from "./primitive-tokens.js";
 
 const DEFAULT_FRONTEND_COMPONENTS_CONFIG = Object.freeze({
     data: Object.freeze({
-        graph: Object.freeze({ download: Object.freeze({}), heatmap: Object.freeze({}), upload: Object.freeze({}) }),
+        graph: Object.freeze({
+            download: Object.freeze({}),
+            heatmap: Object.freeze({}),
+            sparkline: Object.freeze({}),
+            upload: Object.freeze({}),
+        }),
         log: Object.freeze({ selection: Object.freeze({}) }),
     }),
     feedback: Object.freeze({
@@ -33,10 +38,8 @@ const DEFAULT_FRONTEND_COMPONENTS_CONFIG = Object.freeze({
               offset: "1.125rem",
             },
             slots: {
-              description: { fontSize: "0.92rem" },
-              icon: { size: "1.125rem" },
+              icon: { growth: "0.4", maxSize: "1.75rem", size: "1.125rem" },
               progress: { height: "0.25rem" },
-              title: { fontWeight: "400" },
             },
         }),
     }),

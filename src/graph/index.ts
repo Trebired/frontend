@@ -177,5 +177,8 @@ export {
   graph,
   memory_graph,
   roadmap,
+  Sparkline,
+  sparkline,
   upload_graph,
 } from "./advanced/index.js";
+export type { SparklineProps } from "./advanced/index.js";

@@ -105,8 +105,11 @@ function verifyFlashToast(api) {
   assert.equal(document.body.getAttribute("data-tbf-theme"), "dark");
   assert.ok(handle.element.matches("[data-tbf-flash]"));
   assert.equal(handle.element.querySelector(removedCloseSelector), null);
-  assert.equal(handle.element.querySelector("strong.tbf-flash__title"), null);
-  assert.equal(handle.element.querySelector("span.tbf-flash__title")?.textContent, "Saved");
+  const texts = handle.element.querySelectorAll(".tbf-flash > .tbf-column > span");
+  assert.equal(texts[0]?.textContent, "Saved");
+  assert.equal(texts[0]?.className, "");
+  assert.equal(texts[1]?.className, "tbf-text-muted tbf-text-sm");
+  assert.equal(texts[1]?.textContent, "Done");
   assert.equal(handle.el, handle.element);
   assert.equal(typeof handle.hide, "function");
   assert.equal(typeof flash.stickyInfo, "function");
@@ -142,7 +145,7 @@ async function verifyTextConfirm(api) {
   Object.entries(attrs).forEach(([key, value]) => button.setAttribute(key, value));
   document.body.appendChild(button);
   const elementConfirmPromise = api.confirmElement(button);
-  const confirmInput = document.querySelector(".tbf-flash__body input");
+  const confirmInput = document.querySelector(".tbf-flash .tbf-column input");
   confirmInput.value = "repository-a";
   confirmInput.dispatchEvent(new Event("input", { bubbles: true }));
   confirmInput.closest(".tbf-flash").querySelector(".tbf-btn.tbf-highlight").click();

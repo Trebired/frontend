@@ -117,7 +117,13 @@ function languageList(model: SourceLanguageTabsContentProps, bucket: SourceLangu
     <Stack gap="sm">
     {cards.map((entry: any, index: number) => (
           <div key={`source_language_card_${index}`} {...frontendDataAttrs({ "source-language-list-item": "" })}>
-          {source_language_card({ ...entry, lang: model.lang, locale: model.locale })}
+          {source_language_card({
+                ...entry,
+                container: model.container,
+                itemContainer: model.itemContainer,
+                lang: model.lang,
+                locale: model.locale,
+          })}
           </div>
     ))}
     </Stack>

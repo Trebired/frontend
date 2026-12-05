@@ -3,7 +3,7 @@ import { CanvasPanel as FrontendCanvasPanel } from "#4woymc9xhupl";
 import { FullscreenTarget } from "#vbkfq413o3u7";
 import { objectRecord as objectAttrs } from "#ndsvdqv80epr";
 import { appendClassName, joinClassNames } from "./shared.js";
-import { card } from "./controls.js";
+import { container } from "./controls.js";
 import { Grid, Text, TitleDescription } from "./layout.js";
 import {
   primitivePaddingClass,
@@ -16,6 +16,7 @@ type TableProps = HTMLAttributes<HTMLTableElement> & {
 };
 
 type SummaryStat = {
+  container?: string;
   label: string;
   note: string;
   value: unknown;
@@ -23,7 +24,9 @@ type SummaryStat = {
 };
 
 type SummaryCardProps = {
+  container?: string;
   description: ReactNode;
+  itemContainer?: string;
   stats: SummaryStat[];
   title: ReactNode;
 };
@@ -31,6 +34,7 @@ type SummaryCardProps = {
 type CanvasPanelCompatProps = {
   canvasBackground?: boolean;
   children?: ReactNode;
+  container?: string;
   content?: ReactNode;
   contentClassName?: string;
   extendGroup?: string;
@@ -56,8 +60,9 @@ function table(props: TableProps) {
 }
 
 function summary_stat_card(stat: SummaryStat) {
-  return card({
+  return container({
       gap: "xs",
+      name: stat.container,
       children: (
         <>
         <span className={frontendClassName("label")}>{stat.label}</span>
@@ -72,22 +77,24 @@ function summary_stat_card(stat: SummaryStat) {
 
 function summary_card(props: SummaryCardProps) {
   const stats = Array.isArray(props.stats) ? props.stats : [];
-  return card({
+  return container({
       gap: "sm",
+      name: props.container,
       children: (
         <>
         {titleDescriptionNode(props.title, props.description)}
         <Grid auto="sm" gap="sm">
-        {stats.map((stat) => summary_stat_card(stat))}
+        {stats.map((stat) => summary_stat_card({ container: props.itemContainer, ...stat }))}
         </Grid>
         </>
       ),
   });
 }
 
-function title_description_card(props: { description: ReactNode; title: ReactNode }) {
-  return card({
+function title_description_card(props: { container?: string; description: ReactNode; title: ReactNode }) {
+  return container({
       gap: "sm",
+      name: props.container,
       children: titleDescriptionNode(props.title, props.description),
   });
 }
@@ -103,6 +110,7 @@ function canvas_panel(props: CanvasPanelCompatProps) {
     {...(props.id ? { id: String(props.id) } : {})}
     actions={props.toolbar === false ? undefined : props.toolbarContent}
     className={panelClassName(props)}
+    container={props.container}
     fullscreenGroup={fullscreenId ? props.extendGroup : undefined}
     fullscreenId={fullscreenId}
     lang={props.lang}

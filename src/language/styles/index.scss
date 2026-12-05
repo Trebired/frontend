@@ -93,9 +93,7 @@
   cursor: pointer;
 }
 
-#{ns.data("source-language-included", "false")},
-
-#{ns.data("card-excluded", "true")} {
+#{ns.data("source-language-included", "false")} {
   opacity: 0.55;
 }
 

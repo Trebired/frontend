@@ -43,13 +43,24 @@ function restoreInputFiles(element: HTMLInputElement, files: File[]) {
   }
 }
 
+function fieldEdited(element: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
+  if (element instanceof HTMLSelectElement) {
+    return Array.from(element.options).some((option) => option.selected !== option.defaultSelected);
+  }
+  if (element instanceof HTMLTextAreaElement) return element.value !== element.defaultValue;
+  if (element.type === "hidden") return true;
+  if (element.type === "file") return inputFiles(element).length > 0;
+  if (element.type === "checkbox" || element.type === "radio") return element.checked !== element.defaultChecked;
+  return element.value !== element.defaultValue;
+}
+
 function captureFormState(root: ParentNode) {
   const state = new Map<string, LiveFormSnapshot>();
   root.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>(
     "input,select,textarea",
   ).forEach((element) => {
       const key = formFieldKey(element);
-      if (!key) return;
+      if (!key || !fieldEdited(element)) return;
       state.set(key, {
           checked: element instanceof HTMLInputElement ? element.checked : false,
           files: element instanceof HTMLInputElement && element.type === "file"

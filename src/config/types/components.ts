@@ -2,6 +2,7 @@ type FrontendComponentTokens = Record<string, unknown>;
 
 type FrontendPrimitiveComponentsConfig = {
   actionControl?: FrontendComponentTokens;
+  badge?: FrontendComponentTokens;
   button?: FrontendComponentTokens;
   choice?: FrontendComponentTokens;
   disclosure?: FrontendComponentTokens;

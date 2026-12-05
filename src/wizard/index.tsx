@@ -4,8 +4,7 @@ import { Icon } from "#lbkpzw8nphru";
 import { joinClassNames } from "#6mupcizo1mwq";
 import {
   primitiveButtonClassName,
-  primitiveCardAttrs,
-  primitiveCardClassName,
+  primitiveContainerClassName,
 } from "#hzrmwbvgt2ax";
 
 type wizard_step = {
@@ -16,6 +15,7 @@ type wizard_step = {
 
 type wizard_props = {
   className?: string;
+  container?: string;
   id: string;
   steps: wizard_step[];
 };
@@ -46,8 +46,11 @@ function wizard(props: wizard_props) {
       createElement(
         "wizard-step",
         {
-          className: primitiveCardClassName({ className: frontendClassName("wizard-step"), gap: "sm" }),
-          ...primitiveCardAttrs(),
+          className: primitiveContainerClassName({
+              className: frontendClassName("wizard-step"),
+              gap: "sm",
+              name: props.container,
+          }),
           id: `${props.id}_${step.id}`,
           key: step.id,
           ...(index === 0 ? { [frontendDataAttr("wizard-step-state")]: "active" } : {}),
